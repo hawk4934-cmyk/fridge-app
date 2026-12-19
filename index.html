@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>우리집 냉장고</title>
+<meta name="claude:search" content="가정용 냉장고 재고 관리 앱. 냉장고·김치냉장고·냉동고를 여러 대 등록하고 층별로 냉장·냉동·김치 보관 방식을 정해 음식을 넣고 뺄 수 있다. 유통기한 임박 표시, 장보기 목록, 빠른 입력 버튼이 있다. 냉장고 재고표, 식품 관리 앱과 비슷하다.">
+<meta name="theme-color" content="#1d4ed8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="우리집 냉장고">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef3fb,#0d1422);--card:light-dark(#fff,#172136);--ink:light-dark(#0f172a,#e8eefb);--sub:light-dark(#5b6b85,#9aa9c4);--line:light-dark(#dbe3f0,#2a3752);--pri:#1d4ed8;--fridge:#0f9d6b;--freezer:#2f6fe4;--kimchi:#e0730d;--veg:#5c9a12;--red:#dc2626;--yellow:#d97706}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--pri);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:22px;font-weight:900;flex:1;letter-spacing:-.5px}
+#sync{font-size:13px;background:rgba(255,255,255,.18);padding:4px 10px;border-radius:99px;display:flex;align-items:center;gap:6px}
+#sync i{width:9px;height:9px;border-radius:50%;background:#cbd5e1;display:inline-block}
+#sync.on i{background:#4ade80}#sync.err i{background:#f87171}#sync.wait i{background:#fde047}
+#tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 4px;scrollbar-width:none;max-width:720px;margin:0 auto}
+#tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:10px 16px;border-radius:99px;background:var(--card);border:1.5px solid var(--line);font-weight:700;font-size:16px;min-height:44px;white-space:nowrap}
+.tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab.add{width:44px;padding:0;font-size:22px}
+main{max-width:720px;margin:0 auto;padding:8px 16px 24px}
+</style>
+<header><h1>🧊 우리집 냉장고</h1><span id="sync"><i></i><span>혼자 사용</span></span></header>
+<div id="tabs"></div>
+
+<style>
+.fhead{display:flex;align-items:center;gap:10px;margin:10px 0 12px}
+.ftitle{font-size:26px;font-weight:900;flex:1;letter-spacing:-.5px}
+.fridge{background:light-dark(#dfe7f3,#0a101c);border:3px solid light-dark(#b9c7dc,#2a3752);border-radius:22px;padding:10px;display:grid;gap:8px}
+.shelf{background:var(--card);border-radius:14px;border-left:8px solid var(--c);padding:10px 12px;box-shadow:0 1px 0 var(--line)}
+.shead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.shead b{font-size:18px;flex:1}
+.mode{font-size:13px;font-weight:700;color:#fff;background:var(--c);padding:2px 9px;border-radius:99px;white-space:nowrap}
+.cnt{font-size:14px;color:var(--sub)}
+.add{width:44px;height:44px;border-radius:12px;background:var(--c);color:#fff;font-size:24px;font-weight:700;flex:none}
+.items{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:12px;background:light-dark(#f1f5fb,#22304b);border:1.5px solid transparent;min-height:46px;text-align:left}
+.chip .e{font-size:22px}.chip .n{font-weight:700}.chip .q{color:var(--sub);font-size:14px}
+.chip.red{border-color:var(--red);background:light-dark(#fef2f2,#3a1820)}
+.chip.yellow{border-color:var(--yellow);background:light-dark(#fffbeb,#3a2c12)}
+.badge{font-size:12px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--line);color:var(--ink);white-space:nowrap}
+.badge.red{background:var(--red);color:#fff}.badge.yellow{background:var(--yellow);color:#fff}
+.empty{color:var(--sub);font-size:15px;padding:4px 2px}
+.btn{padding:10px 16px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);font-weight:700;min-height:44px}
+.btn.sm{padding:6px 12px;font-size:15px}
+.btn.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+.btn.danger{color:var(--red)}
+.btn.wide{width:100%;margin-top:10px}
+.btn:disabled{opacity:.35}
+.inp{width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:17px;min-height:46px}
+.inp.big{font-size:20px;font-weight:700}
+.hint{color:var(--sub);font-size:15px;margin:-4px 0 10px}
+.eshelf{background:var(--card);border-radius:14px;border-left:8px solid var(--c);padding:12px;margin-bottom:8px;display:grid;gap:8px}
+.modes{display:flex;gap:6px;flex-wrap:wrap}
+.mbtn{padding:8px 12px;border-radius:99px;border:2px solid var(--c);color:var(--c);font-weight:700;min-height:42px;flex:1}
+.mbtn.on{background:var(--c);color:#fff}
+.eact{display:flex;gap:6px;justify-content:flex-end}
+.icons{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.icons button{font-size:24px;width:48px;height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card)}
+.icons button.on{border-color:var(--pri)}
+</style>
+
+<style>
+.sum{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:8px}
+.fcard{background:var(--card);border-radius:18px;padding:16px;text-align:left;border:1.5px solid var(--line);display:grid;gap:6px}
+.fcard .t{font-size:20px;font-weight:900}
+.fcard .s{color:var(--sub);font-size:15px}
+.bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--line)}
+.bar span{display:block;height:100%}
+.warn{font-weight:700;font-size:15px}
+.warn .r{color:var(--red)}.warn .y{color:var(--yellow)}
+h2{font-size:20px;margin:22px 0 10px;font-weight:900}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px;border:1.5px solid var(--line);width:100%;text-align:left}
+.row .e{font-size:26px}.row .m{flex:1}.row .n{font-weight:700}.row .l{color:var(--sub);font-size:14px}
+.row.red{border-color:var(--red)}.row.yellow{border-color:var(--yellow)}
+.big-empty{text-align:center;color:var(--sub);padding:40px 10px;font-size:17px}
+.addrow{display:flex;gap:8px;margin-bottom:12px}
+.chk{width:30px;height:30px;border-radius:8px;border:2.5px solid var(--line);flex:none;display:grid;place-items:center;font-weight:900;color:#fff}
+.done .chk{background:var(--fridge);border-color:var(--fridge)}
+.done .n{text-decoration:line-through;color:var(--sub)}
+.sec{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;border:1.5px solid var(--line)}
+.sec h3{margin:0 0 10px;font-size:18px}
+.qlist{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.qlist span{background:var(--bg);border-radius:99px;padding:6px 6px 6px 12px;display:flex;align-items:center;gap:4px}
+.qlist button{width:32px;height:32px;border-radius:50%;color:var(--sub)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+textarea.inp{min-height:110px;font-size:14px;font-family:ui-monospace,monospace}
+small{color:var(--sub);display:block;font-size:14px;margin-top:6px}
+</style>
+<main id="main"></main>
+
+<style>
+#bottom{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1.5px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+#bottom button{flex:1;padding:8px 0 10px;font-size:13px;font-weight:700;color:var(--sub);display:grid;gap:2px;place-items:center;min-height:60px}
+#bottom button b{font-size:24px;line-height:1.1}
+#bottom button.on{color:var(--pri)}
+#fab{position:fixed;right:18px;bottom:calc(80px + env(safe-area-inset-bottom));width:64px;height:64px;border-radius:50%;background:var(--pri);color:#fff;font-size:34px;font-weight:700;box-shadow:0 6px 18px rgba(29,78,216,.45);z-index:6}
+</style>
+<button id="fab" data-act="addNew" aria-label="품목 넣기">＋</button>
+<nav id="bottom">
+<button data-act="view" data-v="fridge"><b>🧊</b>냉장고</button>
+<button data-act="view" data-v="check"><b>⏰</b>기한 확인</button>
+<button data-act="view" data-v="shop"><b>🛒</b>장보기</button>
+<button data-act="view" data-v="settings"><b>⚙️</b>설정</button>
+</nav>
+
+<style>
+#sheetWrap{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.backdrop{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.sheet{position:relative;background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.5}}
+.sh-title{font-size:22px;font-weight:900;margin-bottom:12px;display:flex;align-items:center}
+.sh-title span{flex:1}
+.x{width:44px;height:44px;font-size:24px;color:var(--sub)}
+.sheet label{display:block;font-weight:700;margin:14px 0 6px;font-size:16px}
+.quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
+.quick button{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:6px 2px;display:grid;place-items:center;font-size:14px;font-weight:700;min-height:64px}
+.quick button b{font-size:26px;line-height:1.2}
+.quick button.on{border-color:var(--pri);background:light-dark(#dbeafe,#1e3a8a)}
+.nrow{display:flex;gap:8px}
+.ebtn{width:56px;height:56px;font-size:30px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);flex:none}
+.emojis{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;margin-top:8px;background:var(--card);padding:8px;border-radius:14px}
+.emojis button{font-size:26px;height:46px;border-radius:10px}
+.qty{display:flex;gap:8px;align-items:center}
+.qty>button{width:56px;height:56px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);font-size:28px;font-weight:700;flex:none}
+.qty input{text-align:center;font-size:24px;font-weight:900;width:90px;flex:none}
+.qty select{flex:1}
+.spick{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin-top:8px}
+.spick button{padding:10px 8px;border-radius:12px;border:2px solid var(--c);background:var(--card);font-weight:700;min-height:48px;text-align:left;font-size:15px}
+.spick button.on{background:var(--c);color:#fff}
+.dchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.dchips button{padding:8px 14px;border-radius:99px;background:var(--card);border:1.5px solid var(--line);font-weight:700;min-height:44px}
+.dchips button.on{background:var(--ink);color:var(--bg)}
+.sh-actions{display:flex;gap:8px;margin-top:20px}
+.sh-actions .btn{flex:1;min-height:54px;font-size:18px}
+.tmpl{display:grid;gap:8px}
+.tmpl button{display:flex;gap:12px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px;text-align:left;font-weight:700;font-size:18px}
+.tmpl button b{font-size:30px}
+.tmpl small{margin:0;font-weight:400}
+#dlg{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px}
+#dlg .box{position:relative;background:var(--card);border-radius:20px;padding:22px 18px 16px;max-width:400px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#dlg p{margin:0 0 18px;font-size:18px;white-space:pre-line}
+#dlg .bs{display:flex;gap:8px;flex-wrap:wrap}
+#dlg .bs .btn{flex:1;min-height:50px}
+#toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0f172a;color:#fff;padding:12px 20px;border-radius:99px;font-weight:700;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1}
+.gate{max-width:460px;margin:0 auto;padding:20px 0;text-align:center}
+.gate .sec{text-align:left}
+.gico{font-size:84px;line-height:1;margin-top:20px}
+.gt{font-size:28px;margin:12px 0 6px}
+.gs{color:var(--sub);margin:0 0 24px}
+.gbtn{width:100%;min-height:58px;font-size:18px;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:10px}
+.gG{background:#fff;color:#1d4ed8;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900}
+.gn{margin:8px 0 18px}
+.codein{text-transform:uppercase;letter-spacing:6px;font-size:24px;font-weight:900;text-align:center}
+.invite{font-size:38px;font-weight:900;letter-spacing:8px;text-align:center;background:var(--bg);border-radius:14px;padding:12px;font-family:ui-monospace,monospace}
+</style>
+<div id="sheetWrap" class="hidden"><div class="backdrop" data-act="closeSheet"></div><div class="sheet" id="sheet"></div></div>
+<div id="dlg" class="hidden"><div class="backdrop"></div><div class="box"><p id="dlgMsg"></p><div class="bs" id="dlgBtns"></div></div></div>
+<div id="toast"></div>
+<input type="file" id="fileIn" accept="application/json,.json" class="hidden">
+
+<script>
+{
+/* ===== Firebase 설정: 나그네님 Firebase 프로젝트의 값을 넣으세요 (비워 두면 '이 폰에서만' 모드) ===== */
+const FIREBASE_CONFIG={
+  apiKey:"AIzaSyCynmMx68_jEjS7TQsZl7Ll9UL6GKFV038",
+  authDomain:"myfridge-app.firebaseapp.com",
+  projectId:"myfridge-app",
+  storageBucket:"myfridge-app.firebasestorage.app",
+  messagingSenderId:"342099142034",
+  appId:"1:342099142034:web:080112e06e9896cc750d4b"
+};
+const CLOUD=!!FIREBASE_CONFIG.apiKey;
+const LS='fridgeApp_v1',LS_GUEST='fridgeApp_guest',LS_DEV='fridgeApp_dev';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+
+const MODES={fridge:{label:'냉장',icon:'🧊',color:'var(--fridge)'},freezer:{label:'냉동',icon:'❄️',color:'var(--freezer)'},kimchi:{label:'김치',icon:'🥬',color:'var(--kimchi)'},veg:{label:'야채·과일',icon:'🥕',color:'var(--veg)'}};
+const FREEZER_DAYS=90;
+const UNITS=['개','팩','봉','통','병','캔','모','단','마리','근','g','kg','ml','L','인분'];
+const EMOJIS='🥚🥛🧀🧈🥩🍗🥓🐟🦐🦑🦀🥬🥦🥕🧅🧄🌿🌱🌶️🥒🍅🥔🍠🌽🍄🍎🍐🍊🍋🍌🍇🍓🍑🍉🥝🍱🍚🍙🍞🥟🍜🍲🧃🥤🍶🍺🧊🍦🍫🥫🫙📦'.match(/\p{Extended_Pictographic}\uFE0F?/gu);
+const ICONS=['🧊','❄️','🥬','🍶','🥩','📦'];
+let DEV=lsGet(LS_DEV);if(!DEV){DEV=uid();lsSet(LS_DEV,DEV)}
+
+const sh=(name,mode)=>({id:uid(),name,mode});
+const TEMPLATES={
+  two:{label:'일반 2도어 냉장고',desc:'냉장 4층 + 야채·과일칸 + 문칸, 냉동 2층 + 문칸',make:()=>({name:'2도어 냉장고',icon:'🧊',shelves:[sh('냉장 1층','fridge'),sh('냉장 2층','fridge'),sh('냉장 3층','fridge'),sh('냉장 4층','fridge'),sh('야채·과일칸','veg'),sh('냉장 문칸','fridge'),sh('냉동 1층','freezer'),sh('냉동 2층','freezer'),sh('냉동 문칸','freezer')]})},
+  kimchi:{label:'김치냉장고',desc:'상단 칸, 하단 칸 2개, 야채·과일칸',make:()=>({name:'김치냉장고',icon:'🥬',shelves:[sh('상단 칸','kimchi'),sh('하단 칸 1','kimchi'),sh('하단 칸 2','kimchi'),sh('야채·과일칸','veg')]})},
+  freezer:{label:'냉동고',desc:'냉동 4층',make:()=>({name:'냉동고',icon:'❄️',shelves:[sh('1층','freezer'),sh('2층','freezer'),sh('3층','freezer'),sh('4층','freezer')]})},
+  empty:{label:'빈 냉장고',desc:'층을 직접 만들기',make:()=>({name:'새 냉장고',icon:'📦',shelves:[sh('1층','fridge')]})}
+};
+const mkFridge=t=>({id:uid(),...TEMPLATES[t].make()});
+const DEFAULT_QUICK=[['계란','🥚',21,'개'],['우유','🥛',7,'팩'],['두부','⬜',5,'모'],['대파','🌿',7,'단'],['양파','🧅',14,'개'],['김치','🥬',30,'통'],['고기','🥩',3,'팩'],['생선','🐟',2,'마리'],['사과','🍎',14,'개'],['콩나물','🌱',3,'봉'],['반찬','🍱',4,'통'],['요거트','🍶',10,'개']];
+const defaultState=()=>({fridges:[mkFridge('two'),mkFridge('kimchi'),mkFridge('freezer')],items:[],quick:DEFAULT_QUICK.map(([name,emoji,days,unit])=>({id:uid(),name,emoji,days,unit})),shopping:[],updatedAt:0,mig:1});
+function normalize(s){const d=defaultState();if(!s||typeof s!=='object')return d;
+  return{fridges:Array.isArray(s.fridges)&&s.fridges.length?s.fridges:d.fridges,items:Array.isArray(s.items)?s.items:[],quick:Array.isArray(s.quick)?s.quick:d.quick,shopping:Array.isArray(s.shopping)?s.shopping:[],updatedAt:s.updatedAt||0,mig:s.mig||0}}
+function migrate(s){if(s.mig<1){s.fridges.forEach(f=>{if(f.shelves.some(x=>x.mode==='veg'))return;
+    if(f.name==='2도어 냉장고'){const i=f.shelves.findIndex(x=>x.name==='냉장 문칸');f.shelves.splice(i<0?f.shelves.length:i,0,sh('야채·과일칸','veg'))}
+    else if(f.name==='김치냉장고')f.shelves.push(sh('야채·과일칸','veg'))});s.mig=1}return s}
+function load(){try{return migrate(normalize(JSON.parse(lsGet(LS))))}catch(e){return defaultState()}}
+let S=load();
+let ui={view:'fridge',fridge:'all',edit:false};
+function save(){S.updatedAt=Date.now();lsSet(LS,JSON.stringify(S));pushRemote()}
+
+/* 날짜 */
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const addDays=n=>{const d=today();d.setDate(d.getDate()+n);return ymd(d)};
+function dleft(exp){if(!exp)return null;const[y,m,d]=exp.split('-').map(Number);return Math.round((new Date(y,m-1,d)-today())/864e5)}
+function level(exp){const n=dleft(exp);if(n===null)return'';return n<0?'red':n<=3?'yellow':''}
+function badge(exp){const n=dleft(exp);if(n===null)return'';const t=n<0?`${-n}일 지남`:n===0?'오늘까지':`D-${n}`;return`<span class="badge ${level(exp)}">${t}</span>`}
+const byExp=(a,b)=>(a.expiry||'9999')<(b.expiry||'9999')?-1:(a.expiry||'9999')>(b.expiry||'9999')?1:0;
+
+function where(shelfId){for(const f of S.fridges){const s=f.shelves.find(x=>x.id===shelfId);if(s)return{f,s}}return null}
+function locText(shelfId){const w=where(shelfId);return w?`${w.f.name} · ${w.s.name}`:'위치 없음'}
+const fmtQty=i=>`${+i.qty||0}${esc(i.unit||'')}`;
+
+/* 알림·대화상자 */
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1800)}
+function ask(msg,btns){return new Promise(res=>{$('#dlgMsg').textContent=msg;$('#dlgBtns').innerHTML=btns.map((b,i)=>`<button class="btn ${b.cls||''}" data-i="${i}">${esc(b.t)}</button>`).join('');$('#dlg').classList.remove('hidden');
+  $('#dlgBtns').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#dlg').classList.add('hidden');res(btns[+b.dataset.i].v)}})}
+const yesNo=(msg,yes='예',no='아니요',danger)=>ask(msg,[{t:no,v:false},{t:yes,v:true,cls:danger?'pri danger':'pri'}]);
+
+/* 화면 */
+function gateView(){if(!CLOUD||!AU.auth||AU.booting)return'';
+  if(!AU.user)return isGuest()?'':'welcome';
+  return(!AU.hid&&!AU.checking&&!AU.skip)?'setup':''}
+function render(){const g=gateView();
+  $('#bottom').classList.toggle('hidden',!!g);
+  if(g){$('#tabs').classList.add('hidden');$('#fab').classList.add('hidden');$('#main').innerHTML=g==='welcome'?viewWelcome():viewSetup();return}
+  renderTabs();const m=$('#main');
+  m.innerHTML=ui.view==='fridge'?(ui.fridge==='all'?viewAll():viewFridge()):ui.view==='check'?viewCheck():ui.view==='shop'?viewShop():viewSettings();
+  $$('#bottom button').forEach(b=>b.classList.toggle('on',b.dataset.v===ui.view));
+  $('#tabs').classList.toggle('hidden',ui.view!=='fridge');
+  $('#fab').classList.toggle('hidden',!((ui.view==='fridge'&&!ui.edit)||ui.view==='check'))}
+function renderTabs(){$('#tabs').innerHTML=`<button class="tab ${ui.fridge==='all'?'on':''}" data-act="tab" data-id="all">🏠 전체</button>`+S.fridges.map(f=>`<button class="tab ${ui.fridge===f.id?'on':''}" data-act="tab" data-id="${f.id}">${esc(f.icon)} ${esc(f.name)}</button>`).join('')+`<button class="tab add" data-act="newFridge" aria-label="냉장고 추가">＋</button>`}
+
+function viewAll(){
+  const cards=S.fridges.map(f=>{const ids=new Set(f.shelves.map(s=>s.id));const its=S.items.filter(i=>ids.has(i.shelfId));
+    const r=its.filter(i=>level(i.expiry)==='red').length,y=its.filter(i=>level(i.expiry)==='yellow').length;
+    const tot={};f.shelves.forEach(s=>tot[s.mode]=(tot[s.mode]||0)+1);
+    const bar=Object.entries(tot).map(([k,n])=>`<span style="width:${n/f.shelves.length*100}%;background:${MODES[k].color}"></span>`).join('');
+    return`<button class="fcard" data-act="tab" data-id="${f.id}"><div class="t">${esc(f.icon)} ${esc(f.name)}</div><div class="s">${f.shelves.length}칸 · 품목 ${its.length}개</div><div class="bar">${bar}</div><div class="warn">${r?`<span class="r">● 기한 지남 ${r}</span> `:''}${y?`<span class="y">● 3일 이내 ${y}</span>`:''}${!r&&!y?'<span style="color:var(--fridge)">● 모두 여유 있음</span>':''}</div></button>`}).join('');
+  const soon=S.items.filter(i=>i.expiry&&dleft(i.expiry)<=7).sort(byExp).slice(0,8);
+  return`<div class="sum">${cards}</div><h2>곧 먹어야 할 것</h2>${soon.length?soon.map(itemRow).join(''):'<div class="big-empty">일주일 안에 기한이 끝나는 음식이 없어요 👍</div>'}`}
+
+function itemRow(i){return`<button class="row ${level(i.expiry)}" data-act="openItem" data-id="${i.id}"><span class="e">${esc(i.emoji||'📦')}</span><span class="m"><div class="n">${esc(i.name)} <span class="l">${fmtQty(i)}</span></div><div class="l">${esc(locText(i.shelfId))}</div></span>${badge(i.expiry)}</button>`}
+function itemChip(i){return`<button class="chip ${level(i.expiry)}" data-act="openItem" data-id="${i.id}"><span class="e">${esc(i.emoji||'📦')}</span><span class="n">${esc(i.name)}</span><span class="q">${fmtQty(i)}</span>${badge(i.expiry)}</button>`}
+
+function viewFridge(){const f=S.fridges.find(x=>x.id===ui.fridge);if(!f){ui.fridge='all';return viewAll()}
+  if(ui.edit)return viewFridgeEdit(f);
+  return`<div class="fhead"><div class="ftitle">${esc(f.icon)} ${esc(f.name)}</div><button class="btn sm" data-act="editOn">✏️ 층 편집</button></div><div class="fridge">`+
+  f.shelves.map(s=>{const its=S.items.filter(i=>i.shelfId===s.id).sort(byExp),M=MODES[s.mode]||MODES.fridge;
+    return`<div class="shelf" style="--c:${M.color}"><div class="shead"><span class="mode">${M.icon} ${M.label}</span><b>${esc(s.name)}</b><span class="cnt">${its.length}개</span><button class="add" data-act="addTo" data-shelf="${s.id}" aria-label="${esc(s.name)}에 넣기">＋</button></div><div class="items">${its.length?its.map(itemChip).join(''):'<div class="empty">비어 있음</div>'}</div></div>`}).join('')+
+  (f.shelves.length?'':'<div class="big-empty">층이 없어요. ‘층 편집’에서 추가하세요.</div>')+'</div>'}
+
+function viewFridgeEdit(f){
+  return`<div class="fhead"><input class="inp big" value="${esc(f.name)}" data-chg="fname" data-id="${f.id}" aria-label="냉장고 이름"><button class="btn pri" data-act="editOff">완료</button></div>
+  <div class="icons">${ICONS.map(ic=>`<button class="${f.icon===ic?'on':''}" data-act="ficon" data-id="${f.id}" data-ic="${ic}">${ic}</button>`).join('')}</div>
+  <div class="hint">층 이름을 바꾸고, 냉장·냉동·김치를 눌러 보관 방식을 정하세요.</div>`+
+  f.shelves.map((s,i)=>`<div class="eshelf" style="--c:${MODES[s.mode].color}"><input class="inp" value="${esc(s.name)}" data-chg="sname" data-id="${s.id}" aria-label="층 이름"><div class="modes">${Object.entries(MODES).map(([k,M])=>`<button class="mbtn ${s.mode===k?'on':''}" style="--c:${M.color}" data-act="smode" data-id="${s.id}" data-mode="${k}">${M.icon} ${M.label}</button>`).join('')}</div><div class="eact"><button class="btn sm" data-act="smove" data-id="${s.id}" data-d="-1" ${i===0?'disabled':''} aria-label="위로">▲ 위로</button><button class="btn sm" data-act="smove" data-id="${s.id}" data-d="1" ${i===f.shelves.length-1?'disabled':''} aria-label="아래로">▼ 아래로</button><button class="btn sm danger" data-act="sdel" data-id="${s.id}">삭제</button></div></div>`).join('')+
+  `<button class="btn wide pri" data-act="sadd" data-id="${f.id}">＋ 층 추가</button>
+  <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" style="flex:1" data-act="fmove" data-id="${f.id}" data-d="-1">◀ 탭 앞으로</button><button class="btn" style="flex:1" data-act="fmove" data-id="${f.id}" data-d="1">탭 뒤로 ▶</button></div>
+  <button class="btn wide danger" data-act="fdel" data-id="${f.id}">이 냉장고 삭제</button>`}
+
+function viewCheck(){
+  const it=[...S.items].sort(byExp);
+  const g=[['기한 지남',i=>i.expiry&&dleft(i.expiry)<0],['3일 이내',i=>i.expiry&&dleft(i.expiry)>=0&&dleft(i.expiry)<=3],['일주일 이내',i=>i.expiry&&dleft(i.expiry)>3&&dleft(i.expiry)<=7],['여유 있음',i=>i.expiry&&dleft(i.expiry)>7],['기한 없음',i=>!i.expiry]];
+  if(!it.length)return'<div class="big-empty">아직 넣은 음식이 없어요.<br>아래 ＋ 버튼으로 넣어 보세요.</div>';
+  return g.map(([t,fn])=>{const l=it.filter(fn);return l.length?`<h2>${t} <span class="cnt">${l.length}개</span></h2>${l.map(itemRow).join('')}`:''}).join('')}
+
+function viewShop(){
+  const l=S.shopping;
+  return`<form class="addrow" id="shopForm"><input class="inp" id="shopIn" placeholder="살 것 적기 (예: 우유)" autocomplete="off"><button class="btn pri">추가</button></form>`+
+  (l.length?l.map(s=>`<div class="row ${s.done?'done':''}"><button class="chk" data-act="shopTgl" data-id="${s.id}" aria-label="체크">${s.done?'✓':''}</button><span class="m n" data-act="shopTgl" data-id="${s.id}">${esc(s.name)}</span><button class="btn sm" data-act="shopPut" data-id="${s.id}">냉장고에 넣기</button></div>`).join('')+
+  (l.some(s=>s.done)?'<button class="btn wide danger" data-act="shopClear">체크한 항목 지우기</button>':''):'<div class="big-empty">장보기 목록이 비어 있어요.</div>')}
+
+function viewSettings(){
+  return`${houseSection()}<div class="sec"><h3>🧊 냉장고 관리</h3>${S.fridges.map(f=>`<button class="row" data-act="goEdit" data-id="${f.id}"><span class="e">${esc(f.icon)}</span><span class="m"><div class="n">${esc(f.name)}</div><div class="l">${f.shelves.length}칸 · 눌러서 편집</div></span>›</button>`).join('')}<button class="btn wide pri" data-act="newFridge">＋ 냉장고 추가</button></div>
+  <div class="sec"><h3>⚡ 빠른 입력 버튼</h3><div class="qlist">${S.quick.map(q=>`<span>${esc(q.emoji)} ${esc(q.name)} <small style="display:inline;margin:0">${q.days}일</small><button data-act="qdel" data-id="${q.id}" aria-label="${esc(q.name)} 삭제">✕</button></span>`).join('')}</div>
+   <div class="grid2"><input class="inp" id="qE" placeholder="이모지" maxlength="4" value="📦"><input class="inp" id="qN" placeholder="이름"><input class="inp" id="qD" type="number" inputmode="numeric" placeholder="기한(일)" value="7"><select class="inp" id="qU">${UNITS.map(u=>`<option>${u}</option>`).join('')}</select></div><button class="btn wide" data-act="qadd">＋ 버튼 추가</button></div>
+  <div class="sec"><h3>💾 백업</h3><div class="grid2"><button class="btn" data-act="exp">백업 파일 저장</button><button class="btn" data-act="copyBk">백업 복사</button><button class="btn" data-act="imp">백업 불러오기</button></div><small>휴대폰을 바꾸거나 실수로 지웠을 때 되살릴 수 있어요.</small></div>
+  <div class="sec"><h3>⚠️ 초기화</h3><button class="btn wide danger" data-act="reset">모든 데이터 지우고 처음부터</button></div>`}
+
+/* 시트 */
+function openSheet(html){$('#sheet').innerHTML=html;$('#sheetWrap').classList.remove('hidden')}
+function closeSheet(){$('#sheetWrap').classList.add('hidden');draft=null}
+
+let draft=null;
+function firstShelf(){const f=S.fridges.find(x=>x.id===ui.fridge)||S.fridges[0];return f?.shelves[0]?.id||''}
+function openItem(item,shelfId,extra){
+  if(!S.fridges.some(f=>f.shelves.length)){toast('먼저 냉장고와 층을 만들어 주세요');return}
+  draft=item?{...item}:{id:uid(),name:'',emoji:'📦',qty:1,unit:'개',shelfId:shelfId||firstShelf(),expiry:'',memo:'',addedAt:ymd(today()),...(extra||{})};
+  draft._new=!item;draft._from=item?item.shelfId:null;draft._showEmoji=false;draft._q=null;renderItemSheet()}
+function readDraft(){if(!draft||!$('#fName'))return;draft.name=$('#fName').value.trim();draft.qty=Math.max(0,parseFloat($('#fQty').value)||0);draft.unit=$('#fUnit').value;draft.expiry=$('#fExp').value;draft.memo=$('#fMemo').value.trim()}
+function renderItemSheet(){const d=draft,w=where(d.shelfId)||{f:S.fridges[0],s:S.fridges[0].shelves[0]};
+  const dopts=[['3일',3],['1주',7],['2주',14],['1달',30],['3달',90],['6달',180]];
+  openSheet(`<div class="sh-title"><span>${d._new?'🍽️ 음식 넣기':'✏️ 음식 수정'}</span><button class="x" data-act="closeSheet" aria-label="닫기">✕</button></div>
+  ${d._new?`<div class="quick">${S.quick.map(q=>`<button class="${d._q===q.id?'on':''}" data-act="pickQuick" data-id="${q.id}"><b>${esc(q.emoji)}</b>${esc(q.name)}</button>`).join('')}</div><label>또는 직접 입력</label>`:''}
+  <div class="nrow"><button class="ebtn" data-act="tglEmoji" aria-label="아이콘 고르기">${esc(d.emoji)}</button><input class="inp big" id="fName" placeholder="이름 (예: 계란)" value="${esc(d.name)}" autocomplete="off"></div>
+  ${d._showEmoji?`<div class="emojis">${EMOJIS.map(e=>`<button data-act="pickEmoji" data-e="${e}">${e}</button>`).join('')}</div>`:''}
+  <label>수량</label><div class="qty"><button data-act="qty" data-d="-1" aria-label="줄이기">−</button><input class="inp" id="fQty" type="number" inputmode="decimal" value="${+d.qty||0}"><button data-act="qty" data-d="1" aria-label="늘리기">＋</button><select class="inp" id="fUnit">${[...new Set([d.unit,...UNITS])].map(u=>`<option ${u===d.unit?'selected':''}>${esc(u)}</option>`).join('')}</select></div>
+  <label>어디에 넣을까요?</label><select class="inp" id="fFridge" data-chg="dFridge">${S.fridges.filter(f=>f.shelves.length).map(f=>`<option value="${f.id}" ${f.id===w.f.id?'selected':''}>${esc(f.icon)} ${esc(f.name)}</option>`).join('')}</select>
+  <div class="spick">${w.f.shelves.map(s=>`<button class="${s.id===d.shelfId?'on':''}" style="--c:${MODES[s.mode].color}" data-act="pickShelf" data-id="${s.id}">${MODES[s.mode].icon} ${esc(s.name)}</button>`).join('')}</div>
+  <label>유통기한</label><div class="dchips">${dopts.map(([t,n])=>`<button data-act="setExp" data-n="${n}">${t}</button>`).join('')}<button class="${d.expiry?'':'on'}" data-act="setExp" data-n="">없음</button></div>
+  <input class="inp" type="date" id="fExp" value="${esc(d.expiry)}" aria-label="유통기한 날짜">${d.expiry?`<small>${badge(d.expiry)} 남았어요</small>`:''}
+  <label>메모</label><input class="inp" id="fMemo" placeholder="예: 어머니가 주신 것" value="${esc(d.memo)}">
+  <div class="sh-actions">${d._new?'':`<button class="btn danger" data-act="itemDel">버리기</button><button class="btn" data-act="itemEaten">다 먹음</button>`}<button class="btn pri" data-act="itemSave">저장</button></div>`)}
+
+async function finishItem(id,msg){S.items=S.items.filter(i=>i.id!==id);const it=draft;closeSheet();save();render();
+  if(msg&&it&&await yesNo(`${it.name}을(를) 장보기 목록에 넣을까요?`,'넣기','괜찮아요')){S.shopping.push({id:uid(),name:it.name,done:false});save();toast('장보기에 넣었어요')}}
+
+function openNewFridge(){openSheet(`<div class="sh-title"><span>냉장고 추가</span><button class="x" data-act="closeSheet" aria-label="닫기">✕</button></div><div class="tmpl">${Object.entries(TEMPLATES).map(([k,t])=>`<button data-act="addFridge" data-t="${k}"><b>${t.make().icon}</b><span>${t.label}<small>${t.desc}</small></span></button>`).join('')}</div>`)}
+
+/* 로그인 · 우리 집 함께 쓰기 (Firebase) */
+const AU={auth:null,db:null,user:null,hid:null,house:null,unsub:null,booting:CLOUD,checking:false,skip:false};
+const isGuest=()=>lsGet(LS_GUEST)==='1';
+function setSync(st,msg){const el=$('#sync');el.className=st;el.lastElementChild.textContent={off:'이 폰에만 저장',wait:'연결 중…',on:'우리 집 함께 쓰는 중',err:'연결 오류'}[st];el.title=msg||''}
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('인터넷 연결을 확인해 주세요'));document.head.appendChild(s)})}
+const GS='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+async function initCloud(){if(!CLOUD){setSync('off');return}
+  try{await loadScript(GS+'app-compat.js');await loadScript(GS+'auth-compat.js');await loadScript(GS+'firestore-compat.js');
+    firebase.initializeApp(FIREBASE_CONFIG);AU.auth=firebase.auth();AU.db=firebase.firestore();
+    try{await AU.auth.getRedirectResult()}catch(e){}
+    AU.auth.onAuthStateChanged(async u=>{AU.user=u;AU.booting=false;stopWatch();AU.hid=null;AU.house=null;
+      if(u){lsDel(LS_GUEST);AU.checking=true;render();
+        try{const us=await AU.db.collection('users').doc(u.uid).get();const hid=us.exists?us.data().householdId:null;if(hid)watchHouse(hid);else setSync('off')}catch(e){setSync('err',e.message)}
+        AU.checking=false}
+      else setSync('off');
+      render()});
+  }catch(e){AU.booting=false;AU.auth=null;setSync('err',e.message);toast('함께 쓰기에 연결하지 못했어요. 이 폰에서만 저장돼요');render()}}
+function stopWatch(){if(AU.unsub){AU.unsub();AU.unsub=null}}
+function watchHouse(hid){AU.hid=hid;setSync('wait');stopWatch();
+  AU.unsub=AU.db.collection('households').doc(hid).onSnapshot(snap=>{
+    if(!snap.exists){lostHouse('우리 집 정보를 찾지 못했어요');return}
+    const d=snap.data();AU.house={name:d.name||'우리 집',invite:d.invite||'',members:d.members||[],memberNames:d.memberNames||{}};
+    if(d.data&&(d.updatedAt||0)>(S.updatedAt||0))applyRemote(d);
+    else if((d.updatedAt||0)<(S.updatedAt||0))pushRemote(true);
+    setSync('on');if(ui.view==='settings')render()
+  },err=>{if(err.code==='permission-denied')lostHouse('이 집에서 빠졌어요');else setSync('err',err.message)})}
+function lostHouse(msg){stopWatch();AU.hid=null;AU.house=null;setSync('off');
+  if(AU.user)AU.db.collection('users').doc(AU.user.uid).set({householdId:null},{merge:true}).catch(()=>{});
+  toast(msg);render()}
+function applyRemote(d){try{const was=JSON.parse(d.data).mig||0;S=migrate(normalize(JSON.parse(d.data)));S.updatedAt=d.updatedAt||S.updatedAt;if(!was)save();else lsSet(LS,JSON.stringify(S));if(!draft)render();else renderTabs()}catch(e){}}
+let pushT;function pushRemote(now){if(!AU.db||!AU.hid)return;clearTimeout(pushT);
+  pushT=setTimeout(()=>AU.db.collection('households').doc(AU.hid).update({data:JSON.stringify(S),updatedAt:S.updatedAt,by:DEV}).catch(e=>setSync('err',e.code==='permission-denied'?'권한 없음':e.message)),now?0:600)}
+async function login(){const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+  try{await AU.auth.signInWithPopup(p)}catch(e){
+    if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request'].includes(e.code))AU.auth.signInWithRedirect(p);
+    else if(e.code!=='auth/popup-closed-by-user')toast('로그인하지 못했어요 ('+(e.code||e.message)+')')}}
+const CODE_AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const genCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>CODE_AB[b%CODE_AB.length]).join('');
+async function freeCode(){for(let k=0;k<6;k++){const c=genCode();const x=await AU.db.collection('invites').doc(c).get();if(!x.exists)return c}throw new Error('코드를 만들지 못했어요')}
+const myName=()=>AU.user.displayName||AU.user.email||'가족';
+async function createHouse(){const u=AU.user,name=($('#hName')?.value||'').trim()||`${u.displayName||'우리'}네 집`;
+  try{const ref=AU.db.collection('households').doc(),code=await freeCode();
+    S.updatedAt=Date.now();lsSet(LS,JSON.stringify(S));
+    await ref.set({name,invite:code,ownerUid:u.uid,members:[u.uid],memberNames:{[u.uid]:myName()},data:JSON.stringify(S),updatedAt:S.updatedAt,by:DEV,createdAt:Date.now()});
+    await AU.db.collection('invites').doc(code).set({hid:ref.id});
+    await AU.db.collection('users').doc(u.uid).set({householdId:ref.id},{merge:true});
+    watchHouse(ref.id);ui.view='settings';render();toast('우리 집을 만들었어요')}catch(e){toast('만들지 못했어요 ('+(e.code||e.message)+')')}}
+async function joinHouse(){const code=($('#jCode')?.value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length!==6){toast('초대 코드 6자리를 넣어 주세요');return}
+  try{const inv=await AU.db.collection('invites').doc(code).get();if(!inv.exists){toast('없는 코드예요. 다시 확인해 주세요');return}
+    if(!await yesNo('이 집 냉장고로 들어갈까요?\n이 폰의 지금 내용은 그 집 내용으로 바뀝니다.','들어가기','취소'))return;
+    const hid=inv.data().hid,u=AU.user;
+    await AU.db.collection('households').doc(hid).update({members:firebase.firestore.FieldValue.arrayUnion(u.uid),joinWith:code,['memberNames.'+u.uid]:myName()});
+    await AU.db.collection('users').doc(u.uid).set({householdId:hid},{merge:true});
+    S.updatedAt=0;watchHouse(hid);ui.view='fridge';ui.fridge='all';render();toast('들어왔어요')}catch(e){toast('들어가지 못했어요 ('+(e.code||e.message)+')')}}
+async function newInvite(){try{const old=AU.house.invite,code=await freeCode();
+    await AU.db.collection('invites').doc(code).set({hid:AU.hid});
+    await AU.db.collection('households').doc(AU.hid).update({invite:code});
+    if(old)AU.db.collection('invites').doc(old).delete().catch(()=>{});toast('새 코드를 만들었어요. 예전 코드는 못 써요')}catch(e){toast('바꾸지 못했어요 ('+(e.code||e.message)+')')}}
+async function leaveHouse(){if(!await yesNo('이 집에서 나갈까요?\n이 폰에는 지금 내용이 남고, 더는 함께 바뀌지 않습니다.','나가기','취소',true))return;
+  const u=AU.user,hid=AU.hid;stopWatch();AU.hid=null;AU.house=null;
+  try{await AU.db.collection('households').doc(hid).update({members:firebase.firestore.FieldValue.arrayRemove(u.uid),['memberNames.'+u.uid]:firebase.firestore.FieldValue.delete()});
+    await AU.db.collection('users').doc(u.uid).set({householdId:null},{merge:true})}catch(e){}
+  setSync('off');render();toast('나왔어요')}
+
+function viewWelcome(){return`<div class="gate"><div class="gico">🧊</div><h2 class="gt">우리집 냉장고</h2><p class="gs">냉장고·김치냉장고·냉동고에 무엇이 있는지<br>층별로 한눈에 보세요.</p>
+  <button class="btn pri gbtn" data-act="login"><span class="gG">G</span> 구글로 시작하기</button><small class="gn">로그인하면 가족과 같은 냉장고를 함께 볼 수 있어요.</small>
+  <button class="btn gbtn" data-act="guest">로그인 없이 이 폰에서만 쓰기</button></div>`}
+function viewSetup(){return`<div class="gate"><h2 class="gt">반가워요, ${esc(AU.user.displayName||'')}님</h2><p class="gs">처음이면 우리 집을 만들고,<br>가족이 이미 만들었다면 초대 코드로 들어오세요.</p>
+  <div class="sec"><h3>🏠 우리 집 새로 만들기</h3><input class="inp" id="hName" placeholder="${esc((AU.user.displayName||'우리')+'네 집')}" autocomplete="off"><button class="btn wide pri" data-act="createHouse">만들기</button><small>이 폰에 있는 냉장고 내용이 그대로 올라갑니다.</small></div>
+  <div class="sec"><h3>🔑 초대 코드로 들어가기</h3><input class="inp codein" id="jCode" placeholder="예: K7M2QX" maxlength="8" autocomplete="off" autocapitalize="characters"><button class="btn wide pri" data-act="joinHouse">들어가기</button></div>
+  <button class="btn wide" data-act="skipSetup">나중에 하기</button></div>`}
+function houseSection(){
+  if(!CLOUD)return`<div class="sec"><h3>👨‍👩 함께 쓰기</h3><p style="margin:0">지금은 이 폰에만 저장돼요. 함께 쓰기는 앱 관리자가 Firebase 설정을 넣으면 켜집니다.</p></div>`;
+  if(!AU.auth)return`<div class="sec"><h3>👨‍👩 함께 쓰기</h3><p style="margin:0">연결 중이거나 인터넷이 끊겼어요. 잠시 뒤 다시 열어 주세요.</p></div>`;
+  if(!AU.user)return`<div class="sec"><h3>👨‍👩 함께 쓰기</h3><p style="margin:0 0 8px">구글로 로그인하면 가족과 같은 냉장고를 볼 수 있어요.</p><button class="btn wide pri" data-act="login">구글로 로그인</button></div>`;
+  if(!AU.hid)return`<div class="sec"><h3>👨‍👩 함께 쓰기</h3><p style="margin:0 0 8px">${esc(AU.user.email||'')}로 로그인했어요.</p><button class="btn wide pri" data-act="goSetup">우리 집 만들기 / 초대 코드로 들어가기</button><button class="btn wide" data-act="logout">로그아웃</button></div>`;
+  const h=AU.house||{name:'불러오는 중…',invite:'',members:[],memberNames:{}};
+  return`<div class="sec"><h3>🏠 ${esc(h.name)}</h3>
+   <p style="margin:0 0 6px;font-weight:700">가족 ${h.members.length}명</p><div class="qlist">${h.members.map(m=>`<span style="padding-right:12px">${m===AU.user.uid?'👤 나':'👤 '+esc(h.memberNames[m]||'가족')}</span>`).join('')}</div>
+   <p style="margin:12px 0 4px;font-weight:700">초대 코드</p><div class="invite">${esc(h.invite)}</div><small>가족에게 이 코드를 알려 주세요. 가족은 앱에서 구글로 로그인한 뒤 ‘초대 코드로 들어가기’에 넣으면 됩니다.</small>
+   <div class="grid2" style="margin-top:10px"><button class="btn" data-act="copyCode">코드 복사</button><button class="btn" data-act="newInvite">새 코드로 바꾸기</button></div>
+   <small>${esc(AU.user.email||'')}로 로그인함</small>
+   <div class="grid2" style="margin-top:10px"><button class="btn danger" data-act="leaveHouse">이 집에서 나가기</button><button class="btn" data-act="logout">로그아웃</button></div></div>`}
+
+/* 백업 */
+const backupText=()=>JSON.stringify({app:'fridgeApp',v:1,data:S});
+function doImport(text){try{const o=JSON.parse(text);const d=normalize(o.data||o);yesNo('백업으로 지금 데이터를 바꿀까요?\n지금 데이터는 사라집니다.','바꾸기','취소',true).then(ok=>{if(ok){S=d;save();render();toast('불러왔어요')}})}catch(e){toast('백업 파일이 올바르지 않아요')}}
+
+/* 클릭 처리 */
+document.addEventListener('click',async e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,id=el.dataset.id;
+  const shelf=()=>where(id);
+  switch(a){
+  case'view':ui.view=el.dataset.v;ui.edit=false;render();scrollTo(0,0);break;
+  case'tab':ui.view='fridge';ui.fridge=id;ui.edit=false;render();break;
+  case'editOn':ui.edit=true;render();break;
+  case'editOff':ui.edit=false;render();break;
+  case'goEdit':ui.view='fridge';ui.fridge=id;ui.edit=true;render();scrollTo(0,0);break;
+  case'newFridge':openNewFridge();break;
+  case'addFridge':{const f=mkFridge(el.dataset.t);S.fridges.push(f);save();closeSheet();ui.view='fridge';ui.fridge=f.id;ui.edit=true;render();toast('추가했어요. 이름과 층을 정해 주세요');break}
+  case'ficon':{const f=S.fridges.find(x=>x.id===id);f.icon=el.dataset.ic;save();render();break}
+  case'fmove':{const i=S.fridges.findIndex(x=>x.id===id),j=i+ +el.dataset.d;if(j<0||j>=S.fridges.length)break;[S.fridges[i],S.fridges[j]]=[S.fridges[j],S.fridges[i]];save();render();break}
+  case'fdel':{const f=S.fridges.find(x=>x.id===id);const ids=new Set(f.shelves.map(s=>s.id));const n=S.items.filter(i=>ids.has(i.shelfId)).length;
+    if(await yesNo(`‘${f.name}’을(를) 삭제할까요?${n?`\n안에 있는 음식 ${n}개도 함께 지워집니다.`:''}`,'삭제','취소',true)){S.fridges=S.fridges.filter(x=>x.id!==id);S.items=S.items.filter(i=>!ids.has(i.shelfId));ui.fridge='all';ui.edit=false;save();render()}break}
+  case'smode':{const w=shelf();w.s.mode=el.dataset.mode;save();render();break}
+  case'smove':{const w=shelf(),L=w.f.shelves,i=L.indexOf(w.s),j=i+ +el.dataset.d;[L[i],L[j]]=[L[j],L[i]];save();render();break}
+  case'sadd':{const f=S.fridges.find(x=>x.id===id);const last=f.shelves[f.shelves.length-1];f.shelves.push(sh(`${f.shelves.length+1}층`,last?last.mode:'fridge'));save();render();break}
+  case'sdel':{const w=shelf(),n=S.items.filter(i=>i.shelfId===id).length;
+    if(await yesNo(`‘${w.s.name}’ 층을 삭제할까요?${n?`\n이 층의 음식 ${n}개도 함께 지워집니다.`:''}`,'삭제','취소',true)){w.f.shelves=w.f.shelves.filter(s=>s.id!==id);S.items=S.items.filter(i=>i.shelfId!==id);save();render()}break}
+  case'addNew':openItem(null);break;
+  case'addTo':openItem(null,el.dataset.shelf);break;
+  case'openItem':{const it=S.items.find(i=>i.id===id);if(it)openItem(it);break}
+  case'closeSheet':closeSheet();break;
+  case'pickQuick':{readDraft();const q=S.quick.find(x=>x.id===id);const w=where(draft.shelfId);
+    Object.assign(draft,{name:q.name,emoji:q.emoji,unit:q.unit,_q:q.id,expiry:addDays(w&&w.s.mode==='freezer'?Math.max(q.days,FREEZER_DAYS):q.days)});renderItemSheet();break}
+  case'tglEmoji':readDraft();draft._showEmoji=!draft._showEmoji;renderItemSheet();break;
+  case'pickEmoji':readDraft();draft.emoji=el.dataset.e;draft._showEmoji=false;renderItemSheet();break;
+  case'qty':{const inp=$('#fQty');inp.value=Math.max(0,(parseFloat(inp.value)||0)+ +el.dataset.d);break}
+  case'pickShelf':{readDraft();const from=where(draft.shelfId),to=where(id);draft.shelfId=id;
+    if(to&&to.s.mode==='freezer'&&from&&from.s.mode!=='freezer'&&(draft.expiry||!draft._new)){renderItemSheet();
+      if(await yesNo('냉동 칸으로 옮겨요.\n유통기한을 3개월 뒤로 늘릴까요?','늘리기','그대로')){draft.expiry=addDays(FREEZER_DAYS)}}
+    if(draft)renderItemSheet();break}
+  case'setExp':{readDraft();draft.expiry=el.dataset.n===''?'':addDays(+el.dataset.n);renderItemSheet();break}
+  case'itemSave':{readDraft();if(!draft.name){toast('이름을 적어 주세요');$('#fName').focus();break}
+    if(!draft._new&&draft.qty<=0){if(await yesNo(`수량이 0이에요. ${draft.name}을(를) 다 먹은 것으로 할까요?`,'다 먹음','취소'))finishItem(draft.id,true);break}
+    const{_new,_from,_showEmoji,_q,_shop,...clean}=draft;
+    if(_new)S.items.push(clean);else S.items=S.items.map(i=>i.id===clean.id?clean:i);
+    if(_shop)S.shopping=S.shopping.filter(s=>s.id!==_shop);
+    closeSheet();save();render();toast(_new?`${clean.name} 넣었어요`:'저장했어요');break}
+  case'itemEaten':finishItem(draft.id,true);break;
+  case'itemDel':if(await yesNo(`${draft.name}을(를) 버릴까요?`,'버리기','취소',true))finishItem(draft.id,false);break;
+  case'shopTgl':{const s=S.shopping.find(x=>x.id===id);s.done=!s.done;save();render();break}
+  case'shopClear':S.shopping=S.shopping.filter(s=>!s.done);save();render();break;
+  case'shopPut':{const s=S.shopping.find(x=>x.id===id);const q=S.quick.find(x=>x.name===s.name);
+    openItem(null,null,{name:s.name,_shop:s.id,...(q?{emoji:q.emoji,unit:q.unit,expiry:addDays(q.days)}:{})});break}
+  case'qdel':S.quick=S.quick.filter(q=>q.id!==id);save();render();break;
+  case'qadd':{const n=$('#qN').value.trim();if(!n){toast('이름을 적어 주세요');break}S.quick.push({id:uid(),name:n,emoji:$('#qE').value.trim()||'📦',days:Math.max(1,parseInt($('#qD').value)||7),unit:$('#qU').value});save();render();toast('버튼을 추가했어요');break}
+  case'login':if(AU.auth)login();else toast('연결 중이에요. 잠시 뒤 다시 눌러 주세요');break;
+  case'guest':lsSet(LS_GUEST,'1');render();break;
+  case'createHouse':el.disabled=true;await createHouse();el.disabled=false;break;
+  case'joinHouse':el.disabled=true;await joinHouse();el.disabled=false;break;
+  case'skipSetup':AU.skip=true;render();break;
+  case'goSetup':AU.skip=false;render();break;
+  case'newInvite':if(await yesNo('초대 코드를 새로 바꿀까요?\n예전 코드로는 더 들어올 수 없어요.','바꾸기','취소'))newInvite();break;
+  case'copyCode':navigator.clipboard.writeText(AU.house?.invite||'').then(()=>toast('코드를 복사했어요'),()=>toast('복사하지 못했어요'));break;
+  case'leaveHouse':leaveHouse();break;
+  case'logout':if(await yesNo('로그아웃할까요?\n이 폰의 냉장고 내용은 남아 있어요.','로그아웃','취소')){stopWatch();AU.skip=false;await AU.auth.signOut()}break;
+  case'exp':{try{const b=new Blob([backupText()],{type:'application/json'});const u=URL.createObjectURL(b);const l=document.createElement('a');l.href=u;l.download=`냉장고백업-${ymd(today())}.json`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}catch(err){toast('저장이 막혔어요. ‘백업 복사’를 써 주세요')}break}
+  case'copyBk':navigator.clipboard.writeText(backupText()).then(()=>toast('복사했어요. 메모장 등에 붙여 두세요'),()=>toast('복사하지 못했어요'));break;
+  case'imp':$('#fileIn').click();break;
+  case'reset':if(await yesNo('정말 모든 데이터를 지울까요?\n되돌릴 수 없습니다.','모두 지우기','취소',true)){S=defaultState();ui={view:'fridge',fridge:'all',edit:false};save();render();toast('처음 상태로 돌렸어요')}break;
+  }});
+document.addEventListener('change',e=>{const el=e.target,c=el.dataset.chg;if(!c)return;
+  if(c==='fname'){const f=S.fridges.find(x=>x.id===el.dataset.id);f.name=el.value.trim()||f.name;save();renderTabs()}
+  else if(c==='sname'){const w=where(el.dataset.id);w.s.name=el.value.trim()||w.s.name;save()}
+  else if(c==='dFridge'){readDraft();const f=S.fridges.find(x=>x.id===el.value);if(f&&f.shelves[0])draft.shelfId=f.shelves[0].id;renderItemSheet()}});
+document.addEventListener('submit',e=>{if(e.target.id!=='shopForm')return;e.preventDefault();const v=$('#shopIn').value.trim();if(!v)return;S.shopping.unshift({id:uid(),name:v,done:false});save();render();$('#shopIn').focus()});
+$('#fileIn').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(doImport);e.target.value=''});
+
+/* 홈 화면 아이콘 */
+try{const cv=document.createElement('canvas');cv.width=cv.height=512;const x=cv.getContext('2d');x.fillStyle='#1d4ed8';x.fillRect(0,0,512,512);x.fillStyle='#fff';x.beginPath();x.roundRect(146,76,220,360,36);x.fill();x.fillStyle='#1d4ed8';x.fillRect(146,196,220,14);x.fillRect(176,118,14,52);x.fillRect(176,240,14,80);
+  const png=cv.toDataURL('image/png');const ap=document.createElement('link');ap.rel='apple-touch-icon';ap.href=png;document.head.appendChild(ap);
+  const man={name:'우리집 냉장고',short_name:'냉장고',start_url:location.href.split('#')[0],display:'standalone',background_color:'#eef3fb',theme_color:'#1d4ed8',icons:[{src:png,sizes:'512x512',type:'image/png'}]};
+  const ml=document.createElement('link');ml.rel='manifest';ml.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}));document.head.appendChild(ml)}catch(e){}
+
+render();initCloud();
+}
+</script>
+</body>
+</html>
