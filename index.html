@@ -47,7 +47,10 @@ main{max-width:720px;margin:0 auto;padding:8px 16px 24px}
 .fridge{background:light-dark(#dfe7f3,#0a101c);border:3px solid light-dark(#b9c7dc,#2a3752);border-radius:22px;padding:10px;display:grid;gap:8px}
 .shelf{background:var(--card);border-radius:14px;border-left:8px solid var(--c);padding:10px 12px;box-shadow:0 1px 0 var(--line)}
 .shead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.shead b{font-size:18px;flex:1}
+.shead b{font-size:16px;flex:1;color:var(--sub)}
+.floor{font-size:20px;font-weight:900;color:var(--c);min-width:2.6em}
+.floor.big{font-size:22px;align-self:center;flex:none}
+.shelf.door{border-left-style:dashed;opacity:.92}
 .mode{font-size:13px;font-weight:700;color:#fff;background:var(--c);padding:2px 9px;border-radius:99px;white-space:nowrap}
 .cnt{font-size:14px;color:var(--sub)}
 .add{width:44px;height:44px;border-radius:12px;background:var(--c);color:#fff;font-size:24px;font-weight:700;flex:none}
@@ -205,21 +208,24 @@ const EMOJIS='🥚🥛🧀🧈🥩🍗🥓🐟🦐🦑🦀🥬🥦🥕🧅🧄�
 const ICONS=['🧊','❄️','🥬','🍶','🥩','📦'];
 let DEV=lsGet(LS_DEV);if(!DEV){DEV=uid();lsSet(LS_DEV,DEV)}
 
-const sh=(name,mode)=>({id:uid(),name,mode});
+const sh=(name,mode,door)=>({id:uid(),name,mode,...(door?{door:true}:{})});
 const TEMPLATES={
-  two:{label:'일반 2도어 냉장고',desc:'냉장 4층 + 야채·과일칸 + 문칸, 냉동 2층 + 문칸',make:()=>({name:'2도어 냉장고',icon:'🧊',shelves:[sh('냉장 1층','fridge'),sh('냉장 2층','fridge'),sh('냉장 3층','fridge'),sh('냉장 4층','fridge'),sh('야채·과일칸','veg'),sh('냉장 문칸','fridge'),sh('냉동 1층','freezer'),sh('냉동 2층','freezer'),sh('냉동 문칸','freezer')]})},
-  kimchi:{label:'김치냉장고',desc:'상단 칸, 하단 칸 2개, 야채·과일칸',make:()=>({name:'김치냉장고',icon:'🥬',shelves:[sh('상단 칸','kimchi'),sh('하단 칸 1','kimchi'),sh('하단 칸 2','kimchi'),sh('야채·과일칸','veg')]})},
-  freezer:{label:'냉동고',desc:'냉동 4층',make:()=>({name:'냉동고',icon:'❄️',shelves:[sh('1층','freezer'),sh('2층','freezer'),sh('3층','freezer'),sh('4층','freezer')]})},
-  empty:{label:'빈 냉장고',desc:'층을 직접 만들기',make:()=>({name:'새 냉장고',icon:'📦',shelves:[sh('1층','fridge')]})}
+  two:{label:'일반 2도어 냉장고',desc:'냉장 4칸 + 야채·과일칸, 냉동 2칸 (7층~1층) + 문칸',make:()=>({name:'2도어 냉장고',icon:'🧊',shelves:[sh('냉장','fridge'),sh('냉장','fridge'),sh('냉장','fridge'),sh('냉장','fridge'),sh('야채·과일칸','veg'),sh('냉동','freezer'),sh('냉동','freezer'),sh('냉장 문칸','fridge',1),sh('냉동 문칸','freezer',1)]})},
+  kimchi:{label:'김치냉장고',desc:'상단 칸, 하단 칸 2개, 야채·과일칸 (4층~1층)',make:()=>({name:'김치냉장고',icon:'🥬',shelves:[sh('상단 칸','kimchi'),sh('하단 칸','kimchi'),sh('하단 칸','kimchi'),sh('야채·과일칸','veg')]})},
+  freezer:{label:'냉동고',desc:'냉동 4층 (4층~1층)',make:()=>({name:'냉동고',icon:'❄️',shelves:[sh('','freezer'),sh('','freezer'),sh('','freezer'),sh('','freezer')]})},
+  empty:{label:'빈 냉장고',desc:'층을 직접 만들기',make:()=>({name:'새 냉장고',icon:'📦',shelves:[sh('','fridge')]})}
 };
 const mkFridge=t=>({id:uid(),...TEMPLATES[t].make()});
 const DEFAULT_QUICK=[['계란','🥚',21,'개'],['우유','🥛',7,'팩'],['두부','⬜',5,'모'],['대파','🌿',7,'단'],['양파','🧅',14,'개'],['김치','🥬',30,'통'],['고기','🥩',3,'팩'],['생선','🐟',2,'마리'],['사과','🍎',14,'개'],['콩나물','🌱',3,'봉'],['반찬','🍱',4,'통'],['요거트','🍶',10,'개']];
-const defaultState=()=>({fridges:[mkFridge('two'),mkFridge('kimchi'),mkFridge('freezer')],items:[],quick:DEFAULT_QUICK.map(([name,emoji,days,unit])=>({id:uid(),name,emoji,days,unit})),shopping:[],updatedAt:0,mig:1});
+const defaultState=()=>({fridges:[mkFridge('two'),mkFridge('kimchi'),mkFridge('freezer')],items:[],quick:DEFAULT_QUICK.map(([name,emoji,days,unit])=>({id:uid(),name,emoji,days,unit})),shopping:[],updatedAt:0,mig:2});
 function normalize(s){const d=defaultState();if(!s||typeof s!=='object')return d;
   return{fridges:Array.isArray(s.fridges)&&s.fridges.length?s.fridges:d.fridges,items:Array.isArray(s.items)?s.items:[],quick:Array.isArray(s.quick)?s.quick:d.quick,shopping:Array.isArray(s.shopping)?s.shopping:[],updatedAt:s.updatedAt||0,mig:s.mig||0}}
 function migrate(s){if(s.mig<1){s.fridges.forEach(f=>{if(f.shelves.some(x=>x.mode==='veg'))return;
     if(f.name==='2도어 냉장고'){const i=f.shelves.findIndex(x=>x.name==='냉장 문칸');f.shelves.splice(i<0?f.shelves.length:i,0,sh('야채·과일칸','veg'))}
-    else if(f.name==='김치냉장고')f.shelves.push(sh('야채·과일칸','veg'))});s.mig=1}return s}
+    else if(f.name==='김치냉장고')f.shelves.push(sh('야채·과일칸','veg'))});s.mig=1}
+  if(s.mig<2){s.fridges.forEach(f=>{f.shelves.forEach(x=>{if(/문칸/.test(x.name))x.door=true;else x.name=x.name.replace(/\s*\d+\s*층$/,'').replace(/(칸)\s*\d+$/,'$1').trim()});
+    f.shelves=[...f.shelves.filter(x=>!x.door),...f.shelves.filter(x=>x.door)]});s.mig=2}
+  return s}
 function load(){try{return migrate(normalize(JSON.parse(lsGet(LS))))}catch(e){return defaultState()}}
 let S=load();
 let ui={view:'fridge',fridge:'all',edit:false};
@@ -235,7 +241,9 @@ function badge(exp){const n=dleft(exp);if(n===null)return'';const t=n<0?`${-n}�
 const byExp=(a,b)=>(a.expiry||'9999')<(b.expiry||'9999')?-1:(a.expiry||'9999')>(b.expiry||'9999')?1:0;
 
 function where(shelfId){for(const f of S.fridges){const s=f.shelves.find(x=>x.id===shelfId);if(s)return{f,s}}return null}
-function locText(shelfId){const w=where(shelfId);return w?`${w.f.name} · ${w.s.name}`:'위치 없음'}
+function floorNo(f,s){if(s.door)return 0;const L=f.shelves.filter(x=>!x.door);return L.length-L.indexOf(s)}
+function shelfLabel(f,s){return s.door?(s.name||'문칸'):`${floorNo(f,s)}층${s.name?' '+s.name:''}`}
+function locText(shelfId){const w=where(shelfId);return w?`${w.f.name} · ${shelfLabel(w.f,w.s)}`:'위치 없음'}
 const fmtQty=i=>`${+i.qty||0}${esc(i.unit||'')}`;
 
 /* 알림·대화상자 */
@@ -246,11 +254,10 @@ const yesNo=(msg,yes='예',no='아니요',danger)=>ask(msg,[{t:no,v:false},{t:ye
 
 /* 화면 */
 function gateView(){if(!CLOUD||!AU.auth||AU.booting)return'';
-  if(!AU.user)return isGuest()?'':'welcome';
-  return(!AU.hid&&!AU.checking&&!AU.skip)?'setup':''}
+  return(!AU.user&&!isGuest())?'welcome':''}
 function render(){const g=gateView();
   $('#bottom').classList.toggle('hidden',!!g);
-  if(g){$('#tabs').classList.add('hidden');$('#fab').classList.add('hidden');$('#main').innerHTML=g==='welcome'?viewWelcome():viewSetup();return}
+  if(g){$('#tabs').classList.add('hidden');$('#fab').classList.add('hidden');$('#main').innerHTML=viewWelcome();return}
   renderTabs();const m=$('#main');
   m.innerHTML=ui.view==='fridge'?(ui.fridge==='all'?viewAll():viewFridge()):ui.view==='check'?viewCheck():ui.view==='shop'?viewShop():viewSettings();
   $$('#bottom button').forEach(b=>b.classList.toggle('on',b.dataset.v===ui.view));
@@ -274,14 +281,14 @@ function viewFridge(){const f=S.fridges.find(x=>x.id===ui.fridge);if(!f){ui.frid
   if(ui.edit)return viewFridgeEdit(f);
   return`<div class="fhead"><div class="ftitle">${esc(f.icon)} ${esc(f.name)}</div><button class="btn sm" data-act="editOn">✏️ 층 편집</button></div><div class="fridge">`+
   f.shelves.map(s=>{const its=S.items.filter(i=>i.shelfId===s.id).sort(byExp),M=MODES[s.mode]||MODES.fridge;
-    return`<div class="shelf" style="--c:${M.color}"><div class="shead"><span class="mode">${M.icon} ${M.label}</span><b>${esc(s.name)}</b><span class="cnt">${its.length}개</span><button class="add" data-act="addTo" data-shelf="${s.id}" aria-label="${esc(s.name)}에 넣기">＋</button></div><div class="items">${its.length?its.map(itemChip).join(''):'<div class="empty">비어 있음</div>'}</div></div>`}).join('')+
+    return`<div class="shelf ${s.door?'door':''}" style="--c:${M.color}"><div class="shead"><span class="floor">${s.door?'문칸':floorNo(f,s)+'층'}</span><b>${s.door?'':esc(s.name)}</b><span class="mode">${M.icon} ${M.label}</span><span class="cnt">${its.length}개</span><button class="add" data-act="addTo" data-shelf="${s.id}" aria-label="${esc(shelfLabel(f,s))}에 넣기">＋</button></div><div class="items">${its.length?its.map(itemChip).join(''):'<div class="empty">비어 있음</div>'}</div></div>`}).join('')+
   (f.shelves.length?'':'<div class="big-empty">층이 없어요. ‘층 편집’에서 추가하세요.</div>')+'</div>'}
 
 function viewFridgeEdit(f){
   return`<div class="fhead"><input class="inp big" value="${esc(f.name)}" data-chg="fname" data-id="${f.id}" aria-label="냉장고 이름"><button class="btn pri" data-act="editOff">완료</button></div>
   <div class="icons">${ICONS.map(ic=>`<button class="${f.icon===ic?'on':''}" data-act="ficon" data-id="${f.id}" data-ic="${ic}">${ic}</button>`).join('')}</div>
-  <div class="hint">층 이름을 바꾸고, 냉장·냉동·김치를 눌러 보관 방식을 정하세요.</div>`+
-  f.shelves.map((s,i)=>`<div class="eshelf" style="--c:${MODES[s.mode].color}"><input class="inp" value="${esc(s.name)}" data-chg="sname" data-id="${s.id}" aria-label="층 이름"><div class="modes">${Object.entries(MODES).map(([k,M])=>`<button class="mbtn ${s.mode===k?'on':''}" style="--c:${M.color}" data-act="smode" data-id="${s.id}" data-mode="${k}">${M.icon} ${M.label}</button>`).join('')}</div><div class="eact"><button class="btn sm" data-act="smove" data-id="${s.id}" data-d="-1" ${i===0?'disabled':''} aria-label="위로">▲ 위로</button><button class="btn sm" data-act="smove" data-id="${s.id}" data-d="1" ${i===f.shelves.length-1?'disabled':''} aria-label="아래로">▼ 아래로</button><button class="btn sm danger" data-act="sdel" data-id="${s.id}">삭제</button></div></div>`).join('')+
+  <div class="hint">층 번호는 맨 위가 가장 큰 숫자로 자동으로 매겨져요. 이름은 비워 둬도 됩니다. 문칸은 번호에서 빠져요.</div>`+
+  f.shelves.map((s,i)=>`<div class="eshelf" style="--c:${MODES[s.mode].color}"><div class="nrow"><span class="floor big">${s.door?'문칸':floorNo(f,s)+'층'}</span><input class="inp" value="${esc(s.name)}" data-chg="sname" data-id="${s.id}" placeholder="이름 (선택)" aria-label="층 이름"><button class="btn sm ${s.door?'pri':''}" data-act="sdoor" data-id="${s.id}">문칸</button></div><div class="modes">${Object.entries(MODES).map(([k,M])=>`<button class="mbtn ${s.mode===k?'on':''}" style="--c:${M.color}" data-act="smode" data-id="${s.id}" data-mode="${k}">${M.icon} ${M.label}</button>`).join('')}</div><div class="eact"><button class="btn sm" data-act="smove" data-id="${s.id}" data-d="-1" ${i===0?'disabled':''} aria-label="위로">▲ 위로</button><button class="btn sm" data-act="smove" data-id="${s.id}" data-d="1" ${i===f.shelves.length-1?'disabled':''} aria-label="아래로">▼ 아래로</button><button class="btn sm danger" data-act="sdel" data-id="${s.id}">삭제</button></div></div>`).join('')+
   `<button class="btn wide pri" data-act="sadd" data-id="${f.id}">＋ 층 추가</button>
   <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" style="flex:1" data-act="fmove" data-id="${f.id}" data-d="-1">◀ 탭 앞으로</button><button class="btn" style="flex:1" data-act="fmove" data-id="${f.id}" data-d="1">탭 뒤로 ▶</button></div>
   <button class="btn wide danger" data-act="fdel" data-id="${f.id}">이 냉장고 삭제</button>`}
@@ -299,7 +306,7 @@ function viewShop(){
   (l.some(s=>s.done)?'<button class="btn wide danger" data-act="shopClear">체크한 항목 지우기</button>':''):'<div class="big-empty">장보기 목록이 비어 있어요.</div>')}
 
 function viewSettings(){
-  return`${houseSection()}<div class="sec"><h3>🧊 냉장고 관리</h3>${S.fridges.map(f=>`<button class="row" data-act="goEdit" data-id="${f.id}"><span class="e">${esc(f.icon)}</span><span class="m"><div class="n">${esc(f.name)}</div><div class="l">${f.shelves.length}칸 · 눌러서 편집</div></span>›</button>`).join('')}<button class="btn wide pri" data-act="newFridge">＋ 냉장고 추가</button></div>
+  return`${acctSection()}<div class="sec"><h3>🧊 냉장고 관리</h3>${S.fridges.map(f=>`<button class="row" data-act="goEdit" data-id="${f.id}"><span class="e">${esc(f.icon)}</span><span class="m"><div class="n">${esc(f.name)}</div><div class="l">${f.shelves.length}칸 · 눌러서 편집</div></span>›</button>`).join('')}<button class="btn wide pri" data-act="newFridge">＋ 냉장고 추가</button></div>
   <div class="sec"><h3>⚡ 빠른 입력 버튼</h3><div class="qlist">${S.quick.map(q=>`<span>${esc(q.emoji)} ${esc(q.name)} <small style="display:inline;margin:0">${q.days}일</small><button data-act="qdel" data-id="${q.id}" aria-label="${esc(q.name)} 삭제">✕</button></span>`).join('')}</div>
    <div class="grid2"><input class="inp" id="qE" placeholder="이모지" maxlength="4" value="📦"><input class="inp" id="qN" placeholder="이름"><input class="inp" id="qD" type="number" inputmode="numeric" placeholder="기한(일)" value="7"><select class="inp" id="qU">${UNITS.map(u=>`<option>${u}</option>`).join('')}</select></div><button class="btn wide" data-act="qadd">＋ 버튼 추가</button></div>
   <div class="sec"><h3>💾 백업</h3><div class="grid2"><button class="btn" data-act="exp">백업 파일 저장</button><button class="btn" data-act="copyBk">백업 복사</button><button class="btn" data-act="imp">백업 불러오기</button></div><small>휴대폰을 바꾸거나 실수로 지웠을 때 되살릴 수 있어요.</small></div>
@@ -324,7 +331,7 @@ function renderItemSheet(){const d=draft,w=where(d.shelfId)||{f:S.fridges[0],s:S
   ${d._showEmoji?`<div class="emojis">${EMOJIS.map(e=>`<button data-act="pickEmoji" data-e="${e}">${e}</button>`).join('')}</div>`:''}
   <label>수량</label><div class="qty"><button data-act="qty" data-d="-1" aria-label="줄이기">−</button><input class="inp" id="fQty" type="number" inputmode="decimal" value="${+d.qty||0}"><button data-act="qty" data-d="1" aria-label="늘리기">＋</button><select class="inp" id="fUnit">${[...new Set([d.unit,...UNITS])].map(u=>`<option ${u===d.unit?'selected':''}>${esc(u)}</option>`).join('')}</select></div>
   <label>어디에 넣을까요?</label><select class="inp" id="fFridge" data-chg="dFridge">${S.fridges.filter(f=>f.shelves.length).map(f=>`<option value="${f.id}" ${f.id===w.f.id?'selected':''}>${esc(f.icon)} ${esc(f.name)}</option>`).join('')}</select>
-  <div class="spick">${w.f.shelves.map(s=>`<button class="${s.id===d.shelfId?'on':''}" style="--c:${MODES[s.mode].color}" data-act="pickShelf" data-id="${s.id}">${MODES[s.mode].icon} ${esc(s.name)}</button>`).join('')}</div>
+  <div class="spick">${w.f.shelves.map(s=>`<button class="${s.id===d.shelfId?'on':''}" style="--c:${MODES[s.mode].color}" data-act="pickShelf" data-id="${s.id}">${MODES[s.mode].icon} ${esc(shelfLabel(w.f,s))}</button>`).join('')}</div>
   <label>유통기한</label><div class="dchips">${dopts.map(([t,n])=>`<button data-act="setExp" data-n="${n}">${t}</button>`).join('')}<button class="${d.expiry?'':'on'}" data-act="setExp" data-n="">없음</button></div>
   <input class="inp" type="date" id="fExp" value="${esc(d.expiry)}" aria-label="유통기한 날짜">${d.expiry?`<small>${badge(d.expiry)} 남았어요</small>`:''}
   <label>메모</label><input class="inp" id="fMemo" placeholder="예: 어머니가 주신 것" value="${esc(d.memo)}">
@@ -335,90 +342,53 @@ async function finishItem(id,msg){S.items=S.items.filter(i=>i.id!==id);const it=
 
 function openNewFridge(){openSheet(`<div class="sh-title"><span>냉장고 추가</span><button class="x" data-act="closeSheet" aria-label="닫기">✕</button></div><div class="tmpl">${Object.entries(TEMPLATES).map(([k,t])=>`<button data-act="addFridge" data-t="${k}"><b>${t.make().icon}</b><span>${t.label}<small>${t.desc}</small></span></button>`).join('')}</div>`)}
 
-/* 로그인 · 우리 집 함께 쓰기 (Firebase) */
-const AU={auth:null,db:null,user:null,hid:null,house:null,unsub:null,booting:CLOUD,checking:false,skip:false};
+/* 개인 계정 로그인 · 기기 간 동기화 (Firebase) */
+const AU={auth:null,db:null,user:null,unsub:null,booting:CLOUD,first:true};
 const isGuest=()=>lsGet(LS_GUEST)==='1';
-function setSync(st,msg){const el=$('#sync');el.className=st;el.lastElementChild.textContent={off:'이 폰에만 저장',wait:'연결 중…',on:'우리 집 함께 쓰는 중',err:'연결 오류'}[st];el.title=msg||''}
+function setSync(st,msg){const el=$('#sync');el.className=st;el.lastElementChild.textContent={off:'이 기기에만 저장',wait:'연결 중…',on:'동기화됨',err:'연결 오류'}[st];el.title=msg||''}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('인터넷 연결을 확인해 주세요'));document.head.appendChild(s)})}
 const GS='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
 async function initCloud(){if(!CLOUD){setSync('off');return}
   try{await loadScript(GS+'app-compat.js');await loadScript(GS+'auth-compat.js');await loadScript(GS+'firestore-compat.js');
     firebase.initializeApp(FIREBASE_CONFIG);AU.auth=firebase.auth();AU.db=firebase.firestore();
     try{await AU.auth.getRedirectResult()}catch(e){}
-    AU.auth.onAuthStateChanged(async u=>{AU.user=u;AU.booting=false;stopWatch();AU.hid=null;AU.house=null;
-      if(u){lsDel(LS_GUEST);AU.checking=true;render();
-        try{const us=await AU.db.collection('users').doc(u.uid).get();const hid=us.exists?us.data().householdId:null;if(hid)watchHouse(hid);else setSync('off')}catch(e){setSync('err',e.message)}
-        AU.checking=false}
-      else setSync('off');
+    AU.auth.onAuthStateChanged(u=>{AU.user=u;AU.booting=false;stopWatch();
+      if(u){lsDel(LS_GUEST);AU.first=true;watchMe()}else setSync('off');
       render()});
-  }catch(e){AU.booting=false;AU.auth=null;setSync('err',e.message);toast('함께 쓰기에 연결하지 못했어요. 이 폰에서만 저장돼요');render()}}
+  }catch(e){AU.booting=false;AU.auth=null;setSync('err',e.message);toast('동기화에 연결하지 못했어요. 이 기기에만 저장돼요');render()}}
 function stopWatch(){if(AU.unsub){AU.unsub();AU.unsub=null}}
-function watchHouse(hid){AU.hid=hid;setSync('wait');stopWatch();
-  AU.unsub=AU.db.collection('households').doc(hid).onSnapshot(snap=>{
-    if(!snap.exists){lostHouse('우리 집 정보를 찾지 못했어요');return}
-    const d=snap.data();AU.house={name:d.name||'우리 집',invite:d.invite||'',members:d.members||[],memberNames:d.memberNames||{}};
-    if(d.data&&(d.updatedAt||0)>(S.updatedAt||0))applyRemote(d);
-    else if((d.updatedAt||0)<(S.updatedAt||0))pushRemote(true);
-    setSync('on');if(ui.view==='settings')render()
-  },err=>{if(err.code==='permission-denied')lostHouse('이 집에서 빠졌어요');else setSync('err',err.message)})}
-function lostHouse(msg){stopWatch();AU.hid=null;AU.house=null;setSync('off');
-  if(AU.user)AU.db.collection('users').doc(AU.user.uid).set({householdId:null},{merge:true}).catch(()=>{});
-  toast(msg);render()}
-function applyRemote(d){try{const was=JSON.parse(d.data).mig||0;S=migrate(normalize(JSON.parse(d.data)));S.updatedAt=d.updatedAt||S.updatedAt;if(!was)save();else lsSet(LS,JSON.stringify(S));if(!draft)render();else renderTabs()}catch(e){}}
-let pushT;function pushRemote(now){if(!AU.db||!AU.hid)return;clearTimeout(pushT);
-  pushT=setTimeout(()=>AU.db.collection('households').doc(AU.hid).update({data:JSON.stringify(S),updatedAt:S.updatedAt,by:DEV}).catch(e=>setSync('err',e.code==='permission-denied'?'권한 없음':e.message)),now?0:600)}
+const myDoc=()=>AU.db.collection('users').doc(AU.user.uid);
+function watchMe(){setSync('wait');
+  AU.unsub=myDoc().onSnapshot(async snap=>{
+    const d=snap.exists?snap.data():null;
+    if(AU.first){AU.first=false;
+      if(!d||!d.data){pushRemote(true);setSync('on');return}
+      if((S.updatedAt||0)>0&&S.items.length&&(d.updatedAt||0)!==S.updatedAt){
+        const keep=await ask('이 기기와 계정에 서로 다른 냉장고 내용이 있어요.\n어느 쪽을 쓸까요?',[{t:'이 기기 내용',v:'local'},{t:'계정에 저장된 내용',v:'remote',cls:'pri'}]);
+        if(keep==='local'){S.updatedAt=Date.now();lsSet(LS,JSON.stringify(S));pushRemote(true)}else applyRemote(d);
+        setSync('on');return}
+    }
+    if(d&&d.data&&(d.updatedAt||0)>(S.updatedAt||0))applyRemote(d);
+    else if(!d||(d.updatedAt||0)<(S.updatedAt||0))pushRemote(true);
+    setSync('on')
+  },err=>setSync('err',err.code==='permission-denied'?'권한 없음 (보안 규칙 확인)':err.message))}
+function applyRemote(d){try{const was=JSON.parse(d.data).mig||0;S=migrate(normalize(JSON.parse(d.data)));S.updatedAt=d.updatedAt||S.updatedAt;if(was<2)save();else lsSet(LS,JSON.stringify(S));if(!draft)render();else renderTabs()}catch(e){}}
+let pushT;function pushRemote(now){if(!AU.db||!AU.user)return;clearTimeout(pushT);
+  pushT=setTimeout(()=>myDoc().set({data:JSON.stringify(S),updatedAt:S.updatedAt,by:DEV},{merge:true}).then(()=>setSync('on')).catch(e=>setSync('err',e.code==='permission-denied'?'권한 없음 (보안 규칙 확인)':e.message)),now?0:600)}
 async function login(){const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
   try{await AU.auth.signInWithPopup(p)}catch(e){
     if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request'].includes(e.code))AU.auth.signInWithRedirect(p);
     else if(e.code!=='auth/popup-closed-by-user')toast('로그인하지 못했어요 ('+(e.code||e.message)+')')}}
-const CODE_AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const genCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>CODE_AB[b%CODE_AB.length]).join('');
-async function freeCode(){for(let k=0;k<6;k++){const c=genCode();const x=await AU.db.collection('invites').doc(c).get();if(!x.exists)return c}throw new Error('코드를 만들지 못했어요')}
-const myName=()=>AU.user.displayName||AU.user.email||'가족';
-async function createHouse(){const u=AU.user,name=($('#hName')?.value||'').trim()||`${u.displayName||'우리'}네 집`;
-  try{const ref=AU.db.collection('households').doc(),code=await freeCode();
-    S.updatedAt=Date.now();lsSet(LS,JSON.stringify(S));
-    await ref.set({name,invite:code,ownerUid:u.uid,members:[u.uid],memberNames:{[u.uid]:myName()},data:JSON.stringify(S),updatedAt:S.updatedAt,by:DEV,createdAt:Date.now()});
-    await AU.db.collection('invites').doc(code).set({hid:ref.id});
-    await AU.db.collection('users').doc(u.uid).set({householdId:ref.id},{merge:true});
-    watchHouse(ref.id);ui.view='settings';render();toast('우리 집을 만들었어요')}catch(e){toast('만들지 못했어요 ('+(e.code||e.message)+')')}}
-async function joinHouse(){const code=($('#jCode')?.value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-  if(code.length!==6){toast('초대 코드 6자리를 넣어 주세요');return}
-  try{const inv=await AU.db.collection('invites').doc(code).get();if(!inv.exists){toast('없는 코드예요. 다시 확인해 주세요');return}
-    if(!await yesNo('이 집 냉장고로 들어갈까요?\n이 폰의 지금 내용은 그 집 내용으로 바뀝니다.','들어가기','취소'))return;
-    const hid=inv.data().hid,u=AU.user;
-    await AU.db.collection('households').doc(hid).update({members:firebase.firestore.FieldValue.arrayUnion(u.uid),joinWith:code,['memberNames.'+u.uid]:myName()});
-    await AU.db.collection('users').doc(u.uid).set({householdId:hid},{merge:true});
-    S.updatedAt=0;watchHouse(hid);ui.view='fridge';ui.fridge='all';render();toast('들어왔어요')}catch(e){toast('들어가지 못했어요 ('+(e.code||e.message)+')')}}
-async function newInvite(){try{const old=AU.house.invite,code=await freeCode();
-    await AU.db.collection('invites').doc(code).set({hid:AU.hid});
-    await AU.db.collection('households').doc(AU.hid).update({invite:code});
-    if(old)AU.db.collection('invites').doc(old).delete().catch(()=>{});toast('새 코드를 만들었어요. 예전 코드는 못 써요')}catch(e){toast('바꾸지 못했어요 ('+(e.code||e.message)+')')}}
-async function leaveHouse(){if(!await yesNo('이 집에서 나갈까요?\n이 폰에는 지금 내용이 남고, 더는 함께 바뀌지 않습니다.','나가기','취소',true))return;
-  const u=AU.user,hid=AU.hid;stopWatch();AU.hid=null;AU.house=null;
-  try{await AU.db.collection('households').doc(hid).update({members:firebase.firestore.FieldValue.arrayRemove(u.uid),['memberNames.'+u.uid]:firebase.firestore.FieldValue.delete()});
-    await AU.db.collection('users').doc(u.uid).set({householdId:null},{merge:true})}catch(e){}
-  setSync('off');render();toast('나왔어요')}
 
 function viewWelcome(){return`<div class="gate"><div class="gico">🧊</div><h2 class="gt">우리집 냉장고</h2><p class="gs">냉장고·김치냉장고·냉동고에 무엇이 있는지<br>층별로 한눈에 보세요.</p>
-  <button class="btn pri gbtn" data-act="login"><span class="gG">G</span> 구글로 시작하기</button><small class="gn">로그인하면 가족과 같은 냉장고를 함께 볼 수 있어요.</small>
-  <button class="btn gbtn" data-act="guest">로그인 없이 이 폰에서만 쓰기</button></div>`}
-function viewSetup(){return`<div class="gate"><h2 class="gt">반가워요, ${esc(AU.user.displayName||'')}님</h2><p class="gs">처음이면 우리 집을 만들고,<br>가족이 이미 만들었다면 초대 코드로 들어오세요.</p>
-  <div class="sec"><h3>🏠 우리 집 새로 만들기</h3><input class="inp" id="hName" placeholder="${esc((AU.user.displayName||'우리')+'네 집')}" autocomplete="off"><button class="btn wide pri" data-act="createHouse">만들기</button><small>이 폰에 있는 냉장고 내용이 그대로 올라갑니다.</small></div>
-  <div class="sec"><h3>🔑 초대 코드로 들어가기</h3><input class="inp codein" id="jCode" placeholder="예: K7M2QX" maxlength="8" autocomplete="off" autocapitalize="characters"><button class="btn wide pri" data-act="joinHouse">들어가기</button></div>
-  <button class="btn wide" data-act="skipSetup">나중에 하기</button></div>`}
-function houseSection(){
-  if(!CLOUD)return`<div class="sec"><h3>👨‍👩 함께 쓰기</h3><p style="margin:0">지금은 이 폰에만 저장돼요. 함께 쓰기는 앱 관리자가 Firebase 설정을 넣으면 켜집니다.</p></div>`;
-  if(!AU.auth)return`<div class="sec"><h3>👨‍👩 함께 쓰기</h3><p style="margin:0">연결 중이거나 인터넷이 끊겼어요. 잠시 뒤 다시 열어 주세요.</p></div>`;
-  if(!AU.user)return`<div class="sec"><h3>👨‍👩 함께 쓰기</h3><p style="margin:0 0 8px">구글로 로그인하면 가족과 같은 냉장고를 볼 수 있어요.</p><button class="btn wide pri" data-act="login">구글로 로그인</button></div>`;
-  if(!AU.hid)return`<div class="sec"><h3>👨‍👩 함께 쓰기</h3><p style="margin:0 0 8px">${esc(AU.user.email||'')}로 로그인했어요.</p><button class="btn wide pri" data-act="goSetup">우리 집 만들기 / 초대 코드로 들어가기</button><button class="btn wide" data-act="logout">로그아웃</button></div>`;
-  const h=AU.house||{name:'불러오는 중…',invite:'',members:[],memberNames:{}};
-  return`<div class="sec"><h3>🏠 ${esc(h.name)}</h3>
-   <p style="margin:0 0 6px;font-weight:700">가족 ${h.members.length}명</p><div class="qlist">${h.members.map(m=>`<span style="padding-right:12px">${m===AU.user.uid?'👤 나':'👤 '+esc(h.memberNames[m]||'가족')}</span>`).join('')}</div>
-   <p style="margin:12px 0 4px;font-weight:700">초대 코드</p><div class="invite">${esc(h.invite)}</div><small>가족에게 이 코드를 알려 주세요. 가족은 앱에서 구글로 로그인한 뒤 ‘초대 코드로 들어가기’에 넣으면 됩니다.</small>
-   <div class="grid2" style="margin-top:10px"><button class="btn" data-act="copyCode">코드 복사</button><button class="btn" data-act="newInvite">새 코드로 바꾸기</button></div>
-   <small>${esc(AU.user.email||'')}로 로그인함</small>
-   <div class="grid2" style="margin-top:10px"><button class="btn danger" data-act="leaveHouse">이 집에서 나가기</button><button class="btn" data-act="logout">로그아웃</button></div></div>`}
+  <button class="btn pri gbtn" data-act="login"><span class="gG">G</span> 구글로 시작하기</button><small class="gn">같은 구글 계정으로 로그인하면 휴대폰·태블릿이 자동으로 맞춰져요.</small>
+  <button class="btn gbtn" data-act="guest">로그인 없이 이 기기에서만 쓰기</button></div>`}
+function acctSection(){
+  if(!CLOUD)return`<div class="sec"><h3>🔄 동기화</h3><p style="margin:0">지금은 이 기기에만 저장돼요. 동기화는 앱 관리자가 Firebase 설정을 넣으면 켜집니다.</p></div>`;
+  if(!AU.auth)return`<div class="sec"><h3>🔄 동기화</h3><p style="margin:0">연결 중이거나 인터넷이 끊겼어요. 잠시 뒤 다시 열어 주세요.</p></div>`;
+  if(!AU.user)return`<div class="sec"><h3>🔄 동기화</h3><p style="margin:0 0 8px">구글로 로그인하면 휴대폰·태블릿 어디서든 같은 냉장고를 볼 수 있어요.</p><button class="btn wide pri" data-act="login">구글로 로그인</button></div>`;
+  return`<div class="sec"><h3>🔄 동기화</h3><p style="margin:0 0 4px;font-weight:700">${esc(AU.user.displayName||'')}</p><p style="margin:0 0 8px;color:var(--sub)">${esc(AU.user.email||'')}</p>
+   <small>다른 기기에서도 이 계정으로 로그인하면 같은 내용이 보여요.</small><button class="btn wide" data-act="logout">로그아웃</button></div>`}
 
 /* 백업 */
 const backupText=()=>JSON.stringify({app:'fridgeApp',v:1,data:S});
@@ -441,9 +411,10 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-act
     if(await yesNo(`‘${f.name}’을(를) 삭제할까요?${n?`\n안에 있는 음식 ${n}개도 함께 지워집니다.`:''}`,'삭제','취소',true)){S.fridges=S.fridges.filter(x=>x.id!==id);S.items=S.items.filter(i=>!ids.has(i.shelfId));ui.fridge='all';ui.edit=false;save();render()}break}
   case'smode':{const w=shelf();w.s.mode=el.dataset.mode;save();render();break}
   case'smove':{const w=shelf(),L=w.f.shelves,i=L.indexOf(w.s),j=i+ +el.dataset.d;[L[i],L[j]]=[L[j],L[i]];save();render();break}
-  case'sadd':{const f=S.fridges.find(x=>x.id===id);const last=f.shelves[f.shelves.length-1];f.shelves.push(sh(`${f.shelves.length+1}층`,last?last.mode:'fridge'));save();render();break}
+  case'sadd':{const f=S.fridges.find(x=>x.id===id);const top=f.shelves[0];f.shelves.unshift(sh('',top?top.mode:'fridge'));save();render();toast('맨 위에 새 층을 만들었어요');break}
+  case'sdoor':{const w=shelf();w.s.door=!w.s.door;if(w.s.door&&!w.s.name)w.s.name='문칸';save();render();break}
   case'sdel':{const w=shelf(),n=S.items.filter(i=>i.shelfId===id).length;
-    if(await yesNo(`‘${w.s.name}’ 층을 삭제할까요?${n?`\n이 층의 음식 ${n}개도 함께 지워집니다.`:''}`,'삭제','취소',true)){w.f.shelves=w.f.shelves.filter(s=>s.id!==id);S.items=S.items.filter(i=>i.shelfId!==id);save();render()}break}
+    if(await yesNo(`‘${shelfLabel(w.f,w.s)}’을(를) 삭제할까요?${n?`\n이 층의 음식 ${n}개도 함께 지워집니다.`:''}`,'삭제','취소',true)){w.f.shelves=w.f.shelves.filter(s=>s.id!==id);S.items=S.items.filter(i=>i.shelfId!==id);save();render()}break}
   case'addNew':openItem(null);break;
   case'addTo':openItem(null,el.dataset.shelf);break;
   case'openItem':{const it=S.items.find(i=>i.id===id);if(it)openItem(it);break}
@@ -474,14 +445,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-act
   case'qadd':{const n=$('#qN').value.trim();if(!n){toast('이름을 적어 주세요');break}S.quick.push({id:uid(),name:n,emoji:$('#qE').value.trim()||'📦',days:Math.max(1,parseInt($('#qD').value)||7),unit:$('#qU').value});save();render();toast('버튼을 추가했어요');break}
   case'login':if(AU.auth)login();else toast('연결 중이에요. 잠시 뒤 다시 눌러 주세요');break;
   case'guest':lsSet(LS_GUEST,'1');render();break;
-  case'createHouse':el.disabled=true;await createHouse();el.disabled=false;break;
-  case'joinHouse':el.disabled=true;await joinHouse();el.disabled=false;break;
-  case'skipSetup':AU.skip=true;render();break;
-  case'goSetup':AU.skip=false;render();break;
-  case'newInvite':if(await yesNo('초대 코드를 새로 바꿀까요?\n예전 코드로는 더 들어올 수 없어요.','바꾸기','취소'))newInvite();break;
-  case'copyCode':navigator.clipboard.writeText(AU.house?.invite||'').then(()=>toast('코드를 복사했어요'),()=>toast('복사하지 못했어요'));break;
-  case'leaveHouse':leaveHouse();break;
-  case'logout':if(await yesNo('로그아웃할까요?\n이 폰의 냉장고 내용은 남아 있어요.','로그아웃','취소')){stopWatch();AU.skip=false;await AU.auth.signOut()}break;
+  case'logout':if(await yesNo('로그아웃할까요?\n이 폰의 냉장고 내용은 남아 있어요.','로그아웃','취소')){stopWatch();await AU.auth.signOut()}break;
   case'exp':{try{const b=new Blob([backupText()],{type:'application/json'});const u=URL.createObjectURL(b);const l=document.createElement('a');l.href=u;l.download=`냉장고백업-${ymd(today())}.json`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}catch(err){toast('저장이 막혔어요. ‘백업 복사’를 써 주세요')}break}
   case'copyBk':navigator.clipboard.writeText(backupText()).then(()=>toast('복사했어요. 메모장 등에 붙여 두세요'),()=>toast('복사하지 못했어요'));break;
   case'imp':$('#fileIn').click();break;
@@ -489,7 +453,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-act
   }});
 document.addEventListener('change',e=>{const el=e.target,c=el.dataset.chg;if(!c)return;
   if(c==='fname'){const f=S.fridges.find(x=>x.id===el.dataset.id);f.name=el.value.trim()||f.name;save();renderTabs()}
-  else if(c==='sname'){const w=where(el.dataset.id);w.s.name=el.value.trim()||w.s.name;save()}
+  else if(c==='sname'){const w=where(el.dataset.id);w.s.name=el.value.trim();save()}
   else if(c==='dFridge'){readDraft();const f=S.fridges.find(x=>x.id===el.value);if(f&&f.shelves[0])draft.shelfId=f.shelves[0].id;renderItemSheet()}});
 document.addEventListener('submit',e=>{if(e.target.id!=='shopForm')return;e.preventDefault();const v=$('#shopIn').value.trim();if(!v)return;S.shopping.unshift({id:uid(),name:v,done:false});save();render();$('#shopIn').focus()});
 $('#fileIn').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;f.text().then(doImport);e.target.value=''});
