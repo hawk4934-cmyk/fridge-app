@@ -44,7 +44,15 @@ main{max-width:720px;margin:0 auto;padding:8px 16px 24px}
 <style>
 .fhead{display:flex;align-items:center;gap:10px;margin:10px 0 12px}
 .ftitle{font-size:26px;font-weight:900;flex:1;letter-spacing:-.5px}
-.fridge{background:light-dark(#dfe7f3,#0a101c);border:3px solid light-dark(#b9c7dc,#2a3752);border-radius:22px;padding:10px;display:grid;gap:8px}
+.fridge{display:grid;gap:12px}
+@media(min-width:640px){.fridge.hasdoor{grid-template-columns:minmax(0,1fr) minmax(0,.6fr);align-items:start}}
+.body{display:grid;gap:12px}
+.room{background:light-dark(#e3eaf5,#0a101c);border:3px solid var(--c);border-radius:20px;padding:8px;display:grid;gap:8px}
+.doorroom{--c:#7c8aa5;border-style:dashed}
+.rhead{display:flex;align-items:center;gap:6px;font-weight:900;color:var(--c);padding:2px 6px;font-size:18px}
+.rhead span{flex:1}
+.nrow .inp{flex:1;min-width:0;width:auto}
+.nrow .inp.flab{width:88px;flex:none;text-align:center;font-weight:900;color:var(--c)}
 .shelf{background:var(--card);border-radius:14px;border-left:8px solid var(--c);padding:10px 12px;box-shadow:0 1px 0 var(--line)}
 .shead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .shead b{font-size:17px;flex:1;color:var(--ink)}
@@ -65,7 +73,7 @@ main{max-width:720px;margin:0 auto;padding:8px 16px 24px}
 .badge{font-size:12px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--line);color:var(--ink);white-space:nowrap}
 .badge.red{background:var(--red);color:#fff}.badge.yellow{background:var(--yellow);color:#fff}
 .empty{color:var(--sub);font-size:15px;padding:4px 2px}
-.btn{padding:10px 16px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);font-weight:700;min-height:44px}
+.btn{white-space:nowrap;padding:10px 16px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);font-weight:700;min-height:44px}
 .btn.sm{padding:6px 12px;font-size:15px}
 .btn.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
 .btn.danger{color:var(--red)}
@@ -215,14 +223,14 @@ const AUTO_NAMES=['냉장','냉동','김치','야채','야채·과일','야채·
 const shName=s=>s.name||(MODES[s.mode]||MODES.fridge).label;
 const sh=(name,mode,door)=>({id:uid(),name,mode,...(door?{door:true}:{})});
 const TEMPLATES={
-  two:{label:'일반 2도어 냉장고',desc:'위 냉동 2칸, 아래 냉장 4칸 + 야채·과일칸 (7층~1층) + 문칸',make:()=>({name:'2도어 냉장고',icon:'🧊',shelves:[sh('','freezer'),sh('','freezer'),sh('냉동 문칸','freezer',1),sh('','fridge'),sh('','fridge'),sh('','fridge'),sh('','fridge'),sh('','veg'),sh('냉장 문칸','fridge',1)]})},
+  two:{label:'일반 2도어 냉장고',desc:'냉동실 2층, 냉장실 4층, 야채실 1층, 문칸 1개',make:()=>({name:'2도어 냉장고',icon:'🧊',shelves:[sh('','freezer'),sh('','freezer'),sh('','fridge'),sh('','fridge'),sh('','fridge'),sh('','fridge'),sh('','veg'),sh('','fridge',1)]})},
   kimchi:{label:'김치냉장고',desc:'상단 칸, 하단 칸 2개, 야채·과일칸 (4층~1층)',make:()=>({name:'김치냉장고',icon:'🥬',shelves:[sh('상단 칸','kimchi'),sh('하단 칸','kimchi'),sh('하단 칸','kimchi'),sh('','veg')]})},
   freezer:{label:'냉동고',desc:'냉동 4층 (4층~1층)',make:()=>({name:'냉동고',icon:'❄️',shelves:[sh('','freezer'),sh('','freezer'),sh('','freezer'),sh('','freezer')]})},
   empty:{label:'빈 냉장고',desc:'층을 직접 만들기',make:()=>({name:'새 냉장고',icon:'📦',shelves:[sh('','fridge')]})}
 };
 const mkFridge=t=>({id:uid(),...TEMPLATES[t].make()});
 const DEFAULT_QUICK=[['계란','🥚',21,'개'],['우유','🥛',7,'팩'],['두부','⬜',5,'모'],['대파','🌿',7,'단'],['양파','🧅',14,'개'],['김치','🥬',30,'통'],['고기','🥩',3,'팩'],['생선','🐟',2,'마리'],['사과','🍎',14,'개'],['콩나물','🌱',3,'봉'],['반찬','🍱',4,'통'],['요거트','🍶',10,'개']];
-const defaultState=()=>({fridges:[mkFridge('two'),mkFridge('kimchi'),mkFridge('freezer')],items:[],quick:DEFAULT_QUICK.map(([name,emoji,days,unit])=>({id:uid(),name,emoji,days,unit})),shopping:[],updatedAt:0,mig:4});
+const defaultState=()=>({fridges:[mkFridge('two'),mkFridge('kimchi'),mkFridge('freezer')],items:[],quick:DEFAULT_QUICK.map(([name,emoji,days,unit])=>({id:uid(),name,emoji,days,unit})),shopping:[],updatedAt:0,mig:5});
 function normalize(s){const d=defaultState();if(!s||typeof s!=='object')return d;
   return{fridges:Array.isArray(s.fridges)&&s.fridges.length?s.fridges:d.fridges,items:Array.isArray(s.items)?s.items:[],quick:Array.isArray(s.quick)?s.quick:d.quick,shopping:Array.isArray(s.shopping)?s.shopping:[],updatedAt:s.updatedAt||0,mig:s.mig||0}}
 function migrate(s){if(s.mig<1){s.fridges.forEach(f=>{if(f.shelves.some(x=>x.mode==='veg'))return;
@@ -234,6 +242,9 @@ function migrate(s){if(s.mig<1){s.fridges.forEach(f=>{if(f.shelves.some(x=>x.mod
   if(s.mig<4){s.fridges.forEach(f=>{const doors=f.shelves.filter(x=>x.door&&x.mode==='freezer');if(!doors.length)return;
     const rest=f.shelves.filter(x=>!doors.includes(x));let at=-1;rest.forEach((x,i)=>{if(!x.door&&x.mode==='freezer')at=i});if(at<0)return;
     rest.splice(at+1,0,...doors);f.shelves=rest});s.mig=4}
+  if(s.mig<5){s.fridges.forEach(f=>{const D=f.shelves.filter(x=>x.door);D.forEach(x=>{if(['문칸','냉장 문칸','냉동 문칸'].includes(x.name))x.name=''});
+    if(D.length>1){const keep=D.find(x=>x.mode==='fridge')||D[0];const drop=D.filter(x=>x!==keep&&!x.name&&!s.items.some(i=>i.shelfId===x.id));f.shelves=f.shelves.filter(x=>!drop.includes(x))}
+    regroup(f)});s.mig=5}
   return s}
 function load(){try{return migrate(normalize(JSON.parse(lsGet(LS))))}catch(e){return defaultState()}}
 let S=load();
@@ -250,8 +261,13 @@ function badge(exp){const n=dleft(exp);if(n===null)return'';const t=n<0?`${-n}�
 const byExp=(a,b)=>(a.expiry||'9999')<(b.expiry||'9999')?-1:(a.expiry||'9999')>(b.expiry||'9999')?1:0;
 
 function where(shelfId){for(const f of S.fridges){const s=f.shelves.find(x=>x.id===shelfId);if(s)return{f,s}}return null}
-function floorNo(f,s){if(s.door)return 0;const L=f.shelves.filter(x=>!x.door);return L.length-L.indexOf(s)}
-function shelfLabel(f,s){return s.door?(s.name||'문칸'):`${floorNo(f,s)}층 ${shName(s)}`}
+const ROOM={freezer:'❄️ 냉동실',fridge:'🧊 냉장실',veg:'🥕 야채실',kimchi:'🥬 김치실'};
+function sections(f){const order=[];f.shelves.forEach(s=>{if(!s.door&&!order.includes(s.mode))order.push(s.mode)});return order.map(m=>({mode:m,shelves:f.shelves.filter(s=>!s.door&&s.mode===m)}))}
+function doorsOf(f){return f.shelves.filter(s=>s.door)}
+function regroup(f){f.shelves=[...sections(f).flatMap(x=>x.shelves),...doorsOf(f)]}
+function autoFloor(f,s){if(s.door){const D=doorsOf(f);return D.length>1?`${D.length-D.indexOf(s)}단`:'문칸'}const L=f.shelves.filter(x=>!x.door);return`${L.length-L.indexOf(s)}층`}
+const floorText=(f,s)=>s.label||autoFloor(f,s);
+function shelfLabel(f,s){const fl=floorText(f,s);if(s.door)return(fl==='문칸'?'문칸':'문칸 '+fl)+(s.name?' '+s.name:'');return`${fl} ${shName(s)}`}
 function locText(shelfId){const w=where(shelfId);return w?`${w.f.name} · ${shelfLabel(w.f,w.s)}`:'위치 없음'}
 const fmtQty=i=>`${+i.qty||0}${esc(i.unit||'')}`;
 
@@ -286,20 +302,28 @@ function viewAll(){
 function itemRow(i){return`<button class="row ${level(i.expiry)}" data-act="openItem" data-id="${i.id}"><span class="e">${esc(i.emoji||'📦')}</span><span class="m"><div class="n">${esc(i.name)} <span class="l">${fmtQty(i)}</span></div><div class="l">${esc(locText(i.shelfId))}</div></span>${badge(i.expiry)}</button>`}
 function itemChip(i){return`<button class="chip ${level(i.expiry)}" data-act="openItem" data-id="${i.id}"><span class="e">${esc(i.emoji||'📦')}</span><span class="n">${esc(i.name)}</span><span class="q">${fmtQty(i)}</span>${badge(i.expiry)}</button>`}
 
+function shelfCard(f,s){const its=S.items.filter(i=>i.shelfId===s.id).sort(byExp),M=MODES[s.mode]||MODES.fridge;
+  return`<div class="shelf ${s.door?'door':''}" style="--c:${M.color}"><div class="shead"><span class="floor">${esc(floorText(f,s))}</span><b>${esc(s.name)}</b>${s.door?`<span class="mode">${M.icon} ${M.label}</span>`:''}<span class="cnt">${its.length}개</span><button class="add" data-act="addTo" data-shelf="${s.id}" aria-label="${esc(shelfLabel(f,s))}에 넣기">＋</button></div><div class="items">${its.length?its.map(itemChip).join(''):'<div class="empty">비어 있음</div>'}</div></div>`}
 function viewFridge(){const f=S.fridges.find(x=>x.id===ui.fridge);if(!f){ui.fridge='all';return viewAll()}
   if(ui.edit)return viewFridgeEdit(f);
-  return`<div class="fhead"><div class="ftitle">${esc(f.icon)} ${esc(f.name)}</div><button class="btn sm" data-act="editOn">✏️ 층 편집</button></div><div class="fridge">`+
-  f.shelves.map(s=>{const its=S.items.filter(i=>i.shelfId===s.id).sort(byExp),M=MODES[s.mode]||MODES.fridge;
-    return`<div class="shelf ${s.door?'door':''}" style="--c:${M.color}"><div class="shead"><span class="floor">${s.door?'문칸':floorNo(f,s)+'층'}</span><b>${s.door?esc(s.name):(s.name?esc(s.name):`<span class="mname">${M.icon} ${M.label}</span>`)}</b>${(s.name||s.door)?`<span class="mode">${M.icon} ${M.label}</span>`:''}<span class="cnt">${its.length}개</span><button class="add" data-act="addTo" data-shelf="${s.id}" aria-label="${esc(shelfLabel(f,s))}에 넣기">＋</button></div><div class="items">${its.length?its.map(itemChip).join(''):'<div class="empty">비어 있음</div>'}</div></div>`}).join('')+
-  (f.shelves.length?'':'<div class="big-empty">층이 없어요. ‘층 편집’에서 추가하세요.</div>')+'</div>'}
+  const secs=sections(f),D=doorsOf(f);
+  const body=secs.map(x=>`<section class="room" style="--c:${MODES[x.mode].color}"><div class="rhead">${ROOM[x.mode]}</div>${x.shelves.map(s=>shelfCard(f,s)).join('')}</section>`).join('');
+  const door=D.length?`<section class="room doorroom"><div class="rhead">🚪 문칸</div>${D.map(s=>shelfCard(f,s)).join('')}</section>`:'';
+  return`<div class="fhead"><div class="ftitle">${esc(f.icon)} ${esc(f.name)}</div><button class="btn sm" data-act="editOn">✏️ 편집</button></div>
+  <div class="fridge ${D.length?'hasdoor':''}"><div class="body">${body||'<div class="big-empty">층이 없어요. ‘편집’에서 추가하세요.</div>'}</div>${door}</div>`}
 
-function viewFridgeEdit(f){
+function eShelf(f,s){const M=MODES[s.mode]||MODES.fridge,modes=s.door?['fridge','freezer']:Object.keys(MODES);
+  return`<div class="eshelf" data-sid="${s.id}" style="--c:${M.color}"><div class="nrow"><span class="handle" aria-label="끌어서 옮기기">☰</span><input class="inp flab" value="${esc(s.label||'')}" placeholder="${esc(autoFloor(f,s))}" data-chg="slabel" data-id="${s.id}" aria-label="층 표시"><input class="inp" value="${esc(s.name)}" placeholder="이름 (선택)" data-chg="sname" data-id="${s.id}" aria-label="이름"><button class="btn sm danger" data-act="sdel" data-id="${s.id}" aria-label="삭제">🗑</button></div>
+  <div class="modes">${modes.map(k=>`<button class="mbtn ${s.mode===k?'on':''}" style="--c:${MODES[k].color}" data-act="smode" data-id="${s.id}" data-mode="${k}">${MODES[k].icon} ${MODES[k].label}</button>`).join('')}</div></div>`}
+function viewFridgeEdit(f){const secs=sections(f),D=doorsOf(f),missing=Object.keys(MODES).filter(m=>!secs.some(x=>x.mode===m));
   return`<div class="fhead"><input class="inp big" value="${esc(f.name)}" data-chg="fname" data-id="${f.id}" aria-label="냉장고 이름"><button class="btn pri" data-act="editOff">완료</button></div>
   <div class="icons">${ICONS.map(ic=>`<button class="${f.icon===ic?'on':''}" data-act="ficon" data-id="${f.id}" data-ic="${ic}">${ic}</button>`).join('')}</div>
-  <div class="hint">☰ 손잡이를 꾹 누른 채 위아래로 끌면 층을 옮길 수 있어요. 층 번호는 맨 위가 가장 큰 숫자로 자동으로 매겨져요. 이름을 비워 두면 고른 보관 방식(냉장·냉동 등)이 이름으로 보여요. 문칸은 번호에서 빠져요.</div>`+
-  '<div id="elist">'+f.shelves.map((s,i)=>`<div class="eshelf" data-sid="${s.id}" style="--c:${MODES[s.mode].color}"><div class="nrow"><span class="handle" aria-label="끌어서 옮기기">☰</span><span class="floor big">${s.door?'문칸':floorNo(f,s)+'층'}</span><input class="inp" value="${esc(s.name)}" data-chg="sname" data-id="${s.id}" placeholder="${esc((MODES[s.mode]||MODES.fridge).label)} (이름 바꾸려면 입력)" aria-label="층 이름"><button class="btn sm ${s.door?'pri':''}" data-act="sdoor" data-id="${s.id}">문칸</button></div><div class="modes">${Object.entries(MODES).map(([k,M])=>`<button class="mbtn ${s.mode===k?'on':''}" style="--c:${M.color}" data-act="smode" data-id="${s.id}" data-mode="${k}">${M.icon} ${M.label}</button>`).join('')}</div><div class="eact"><button class="btn sm" data-act="smove" data-id="${s.id}" data-d="-1" ${i===0?'disabled':''} aria-label="위로">▲ 위로</button><button class="btn sm" data-act="smove" data-id="${s.id}" data-d="1" ${i===f.shelves.length-1?'disabled':''} aria-label="아래로">▼ 아래로</button><button class="btn sm danger" data-act="sdel" data-id="${s.id}">삭제</button></div></div>`).join('')+'</div>'+
-  `<button class="btn wide pri" data-act="sadd" data-id="${f.id}">＋ 층 추가</button>
-  <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" style="flex:1" data-act="fmove" data-id="${f.id}" data-d="-1">◀ 탭 앞으로</button><button class="btn" style="flex:1" data-act="fmove" data-id="${f.id}" data-d="1">탭 뒤로 ▶</button></div>
+  <div class="hint">• 왼쪽 작은 칸이 <b>층 표시</b>예요. 비우면 자동 번호(맨 위가 큰 숫자), 원하는 글자(예: 맨위, 상단)를 넣으면 그대로 보여요.<br>• ☰를 꾹 눌러 끌면 같은 구역 안에서 순서가 바뀌어요.<br>• 냉장·냉동·야채 버튼을 누르면 그 구역으로 옮겨 가요.</div>
+  <div class="body">${secs.map((x,i)=>`<section class="room" style="--c:${MODES[x.mode].color}"><div class="rhead"><span>${ROOM[x.mode]}</span><button class="btn sm" data-act="secmove" data-id="${f.id}" data-mode="${x.mode}" data-d="-1" ${i===0?'disabled':''} aria-label="구역 위로">▲</button><button class="btn sm" data-act="secmove" data-id="${f.id}" data-mode="${x.mode}" data-d="1" ${i===secs.length-1?'disabled':''} aria-label="구역 아래로">▼</button></div>
+   <div class="elist">${x.shelves.map(s=>eShelf(f,s)).join('')}</div><button class="btn wide" data-act="sadd" data-id="${f.id}" data-mode="${x.mode}">＋ ${ROOM[x.mode]}에 층 추가</button></section>`).join('')}
+  <section class="room doorroom"><div class="rhead"><span>🚪 문칸</span></div><div class="elist">${D.map(s=>eShelf(f,s)).join('')}</div><button class="btn wide" data-act="dadd" data-id="${f.id}">＋ 문칸 추가</button></section></div>
+  ${missing.length?`<div class="hint" style="margin-top:14px">새 구역 만들기</div><div class="grid2">${missing.map(m=>`<button class="btn" data-act="sadd" data-id="${f.id}" data-mode="${m}">＋ ${ROOM[m]}</button>`).join('')}</div>`:''}
+  <div style="display:flex;gap:8px;margin-top:14px"><button class="btn" style="flex:1" data-act="fmove" data-id="${f.id}" data-d="-1">◀ 탭 앞으로</button><button class="btn" style="flex:1" data-act="fmove" data-id="${f.id}" data-d="1">탭 뒤로 ▶</button></div>
   <button class="btn wide danger" data-act="fdel" data-id="${f.id}">이 냉장고 삭제</button>`}
 
 function viewCheck(){
@@ -381,7 +405,7 @@ function watchMe(){setSync('wait');
     else if(!d||(d.updatedAt||0)<(S.updatedAt||0))pushRemote(true);
     setSync('on')
   },err=>setSync('err',err.code==='permission-denied'?'권한 없음 (보안 규칙 확인)':err.message))}
-function applyRemote(d){try{const was=JSON.parse(d.data).mig||0;S=migrate(normalize(JSON.parse(d.data)));S.updatedAt=d.updatedAt||S.updatedAt;if(was<4)save();else lsSet(LS,JSON.stringify(S));if(!draft)render();else renderTabs()}catch(e){}}
+function applyRemote(d){try{const was=JSON.parse(d.data).mig||0;S=migrate(normalize(JSON.parse(d.data)));S.updatedAt=d.updatedAt||S.updatedAt;if(was<5)save();else lsSet(LS,JSON.stringify(S));if(!draft)render();else renderTabs()}catch(e){}}
 let pushT;function pushRemote(now){if(!AU.db||!AU.user)return;clearTimeout(pushT);
   pushT=setTimeout(()=>myDoc().set({data:JSON.stringify(S),updatedAt:S.updatedAt,by:DEV},{merge:true}).then(()=>setSync('on')).catch(e=>setSync('err',e.code==='permission-denied'?'권한 없음 (보안 규칙 확인)':e.message)),now?0:600)}
 async function login(){const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
@@ -418,10 +442,13 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-act
   case'fmove':{const i=S.fridges.findIndex(x=>x.id===id),j=i+ +el.dataset.d;if(j<0||j>=S.fridges.length)break;[S.fridges[i],S.fridges[j]]=[S.fridges[j],S.fridges[i]];save();render();break}
   case'fdel':{const f=S.fridges.find(x=>x.id===id);const ids=new Set(f.shelves.map(s=>s.id));const n=S.items.filter(i=>ids.has(i.shelfId)).length;
     if(await yesNo(`‘${f.name}’을(를) 삭제할까요?${n?`\n안에 있는 음식 ${n}개도 함께 지워집니다.`:''}`,'삭제','취소',true)){S.fridges=S.fridges.filter(x=>x.id!==id);S.items=S.items.filter(i=>!ids.has(i.shelfId));ui.fridge='all';ui.edit=false;save();render()}break}
-  case'smode':{const w=shelf();w.s.mode=el.dataset.mode;if(!w.s.door&&AUTO_NAMES.includes(w.s.name))w.s.name='';save();render();break}
+  case'smode':{const w=shelf();w.s.mode=el.dataset.mode;if(!w.s.door&&AUTO_NAMES.includes(w.s.name))w.s.name='';regroup(w.f);save();render();break}
   case'smove':{const w=shelf(),L=w.f.shelves,i=L.indexOf(w.s),j=i+ +el.dataset.d;[L[i],L[j]]=[L[j],L[i]];save();render();break}
-  case'sadd':{const f=S.fridges.find(x=>x.id===id);const top=f.shelves[0];f.shelves.unshift(sh('',top?top.mode:'fridge'));save();render();toast('맨 위에 새 층을 만들었어요');break}
-  case'sdoor':{const w=shelf();w.s.door=!w.s.door;if(w.s.door&&!w.s.name)w.s.name='문칸';save();render();break}
+  case'sadd':{const f=S.fridges.find(x=>x.id===id),m=el.dataset.mode,i=f.shelves.findIndex(s=>!s.door&&s.mode===m),ns=sh('',m);
+    if(i>=0)f.shelves.splice(i,0,ns);else{const d=f.shelves.findIndex(s=>s.door);f.shelves.splice(d<0?f.shelves.length:d,0,ns)}regroup(f);save();render();toast(`${ROOM[m]} 맨 위에 층을 만들었어요`);break}
+  case'dadd':{const f=S.fridges.find(x=>x.id===id);f.shelves.push(sh('','fridge',1));save();render();toast('문칸을 추가했어요');break}
+  case'secmove':{const f=S.fridges.find(x=>x.id===id),secs=sections(f),i=secs.findIndex(x=>x.mode===el.dataset.mode),j=i+ +el.dataset.d;if(j<0||j>=secs.length)break;
+    [secs[i],secs[j]]=[secs[j],secs[i]];f.shelves=[...secs.flatMap(x=>x.shelves),...doorsOf(f)];save();render();break}
   case'sdel':{const w=shelf(),n=S.items.filter(i=>i.shelfId===id).length;
     if(await yesNo(`‘${shelfLabel(w.f,w.s)}’을(를) 삭제할까요?${n?`\n이 층의 음식 ${n}개도 함께 지워집니다.`:''}`,'삭제','취소',true)){w.f.shelves=w.f.shelves.filter(s=>s.id!==id);S.items=S.items.filter(i=>i.shelfId!==id);save();render()}break}
   case'addNew':openItem(null);break;
@@ -462,6 +489,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-act
   }});
 document.addEventListener('change',e=>{const el=e.target,c=el.dataset.chg;if(!c)return;
   if(c==='fname'){const f=S.fridges.find(x=>x.id===el.dataset.id);f.name=el.value.trim()||f.name;save();renderTabs()}
+  else if(c==='slabel'){const w=where(el.dataset.id);w.s.label=el.value.trim();save();render()}
   else if(c==='sname'){const w=where(el.dataset.id);const v=el.value.trim();w.s.name=AUTO_NAMES.includes(v)&&!w.s.door?'':v;save();if(ui.edit)render()}
   else if(c==='dFridge'){readDraft();const f=S.fridges.find(x=>x.id===el.value);if(f&&f.shelves[0])draft.shelfId=f.shelves[0].id;renderItemSheet()}});
 document.addEventListener('submit',e=>{if(e.target.id!=='shopForm')return;e.preventDefault();const v=$('#shopIn').value.trim();if(!v)return;S.shopping.unshift({id:uid(),name:v,done:false});save();render();$('#shopIn').focus()});
@@ -478,9 +506,9 @@ document.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();c
     if(y<mid&&dragAfter){drag.list.insertBefore(drag.card,c);break}
     if(y>mid&&!dragAfter)drag.list.insertBefore(drag.card,c.nextSibling)}
   if(y<90)scrollBy(0,-14);else if(y>innerHeight-110)scrollBy(0,14)},{passive:false});
-function endDrag(){if(!drag)return;const ids=[...drag.list.children].map(c=>c.dataset.sid);drag.card.classList.remove('dragging');drag=null;
+function endDrag(){if(!drag)return;const ids=[...document.querySelectorAll('#main .eshelf')].map(c=>c.dataset.sid);drag.card.classList.remove('dragging');drag=null;
   const f=S.fridges.find(x=>x.id===ui.fridge);if(!f)return;const before=f.shelves.map(s=>s.id).join();
-  f.shelves=ids.map(id=>f.shelves.find(s=>s.id===id)).filter(Boolean);if(f.shelves.map(s=>s.id).join()!==before)save();render()}
+  const all=f.shelves;f.shelves=ids.map(id=>all.find(s=>s.id===id)).filter(Boolean);all.forEach(s=>{if(!f.shelves.includes(s))f.shelves.push(s)});regroup(f);if(f.shelves.map(s=>s.id).join()!==before)save();render()}
 document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
 
 /* 홈 화면 아이콘 */
